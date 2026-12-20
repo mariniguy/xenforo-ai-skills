@@ -109,7 +109,7 @@ def main():
         ("Lessons (playbooks)", section("playbooks")),
         ("Reference docs", section("docs")),
         ("Cheatsheets", section("cheatsheets")),
-        ("Examples", section("examples") + [("Demo/Portal known issues", "examples/demo-portal/KNOWN-ISSUES.md")]),
+        ("Examples", section("examples") + [("Demo/Portal example add-on", "examples/demo-portal/README.md")]),
         ("Everything in one file", "xenforo.md"),
         ("Project", [
             ("CLAUDE.md template", "template/CLAUDE.md"),

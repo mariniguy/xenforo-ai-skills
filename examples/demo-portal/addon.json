@@ -1,15 +1,17 @@
 {
+    "legacy_addon_id": "",
     "title": "Demo - Portal",
-    "description": "A demonstration portal addon based on the official XenForo 'Let's build an add-on' tutorial.",
+    "description": "Example add-on: a portal page listing threads featured by staff or by forums set to auto-feature.",
+    "version_id": 1000070,
     "version_string": "1.0.0",
-    "version_id": 1000010,
-    "dev": "XenForo",
-    "dev_url": "https://xenforo.com",
+    "dev": "",
+    "dev_url": "",
     "faq_url": "",
     "support_url": "",
     "extra_urls": [],
     "require": {
-        "XF": [2000010, "XenForo 2.0.0+"]
+        "XF": [2030070, "XenForo 2.3.0+"],
+        "php": ["7.2.0", "PHP 7.2.0+"]
     },
-    "icon": ""
+    "icon": "fa-newspaper"
 }

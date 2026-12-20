@@ -1,13 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <code_event_listeners>
-    <!--
-        Extend XF\Service\Thread\Creator so new threads in auto-feature
-        forums are immediately promoted to the portal.
-    -->
-    <listener event_id="service_setup"
-              callback_class="Demo\Portal\Listener"
-              callback_method="serviceSetup"
-              active="1"
-              hint="XF:Thread\Creator"
-              addon_id="Demo/Portal" />
+  <listener event_id="entity_structure" execute_order="10" callback_class="Demo\Portal\Listener" callback_method="forumEntityStructure" active="1" hint="XF\Entity\Forum" description="Declare xf_forum.demo_portal_auto_feature on the Forum entity"/>
 </code_event_listeners>

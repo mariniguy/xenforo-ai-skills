@@ -7,44 +7,39 @@ use XF\Pub\Controller\AbstractController;
 
 class Portal extends AbstractController
 {
-    /**
-     * GET /portal
-     * Main portal page — lists all featured threads.
-     */
-    public function actionIndex(ParameterBag $params): \XF\Mvc\Reply\AbstractReply
-    {
-        /** @var \Demo\Portal\Repository\FeaturedThread $featuredThreadRepo */
-        $featuredThreadRepo = $this->repository('Demo\Portal:FeaturedThread');
+	// Same signature as core: no parameter types, no return type.
+	protected function preDispatchController($action, ParameterBag $params)
+	{
+		if (!\XF::visitor()->hasPermission('demoPortal', 'view'))
+		{
+			throw $this->exception($this->noPermission());
+		}
+	}
 
-        $finder = $featuredThreadRepo->findFeaturedThreadsForPortal();
+	public function actionIndex(ParameterBag $params)
+	{
+		/** @var \Demo\Portal\Repository\FeaturedThread $repo */
+		$repo = $this->repository('Demo\Portal:FeaturedThread');
 
-        $page    = $this->filterPage();
-        $perPage = $this->options()->demoPortalThreadsPerPage ?? 10;
+		$page = $this->filterPage();
+		$perPage = $this->options()->demoPortalThreadsPerPage;
 
-        $finder->limitByPage($page, $perPage);
+		$finder = $repo->findFeaturedThreadsForPortal();
+		$total = $finder->total();
 
-        $featuredThreads = $finder->fetch();
-        $totalThreads    = $finder->total();
+		$this->assertValidPage($page, $perPage, $total, 'portal');
 
-        $this->assertValidPage($page, $perPage, $totalThreads, 'portal');
+		// Hide threads in forums this visitor can't see. The page may then hold
+		// fewer than $perPage rows; that is the usual trade-off for a list that
+		// spans forums with different permissions.
+		$featuredThreads = $finder->limitByPage($page, $perPage)->fetch()->filterViewable();
 
-        $viewParams = [
-            'featuredThreads' => $featuredThreads,
-            'page'            => $page,
-            'perPage'         => $perPage,
-            'total'           => $totalThreads,
-        ];
-
-        return $this->view('Demo\Portal:Portal\Index', 'demo_portal_view', $viewParams);
-    }
-
-    /**
-     * Ensure the user can access this controller.
-     * Called automatically before every action.
-     */
-    protected function preDispatchController(string $action, ParameterBag $params): void
-    {
-        // Require the user to be logged in for POST actions that modify data.
-        // Read-only portal is visible to guests.
-    }
+		$viewParams = [
+			'featuredThreads' => $featuredThreads,
+			'page' => $page,
+			'perPage' => $perPage,
+			'total' => $total,
+		];
+		return $this->view('Demo\Portal:Portal\Index', 'demo_portal_view', $viewParams);
+	}
 }

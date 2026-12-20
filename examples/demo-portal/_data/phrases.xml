@@ -1,21 +1,21 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <phrases>
-    <phrase title="demo_portal_nav_tab" global_cache="1" addon_id="Demo/Portal">
-        <phrase_text>Portal</phrase_text>
-    </phrase>
-    <phrase title="demo_portal_featured_threads" addon_id="Demo/Portal">
-        <phrase_text>Featured Threads</phrase_text>
-    </phrase>
-    <phrase title="demo_portal_feature_thread" addon_id="Demo/Portal">
-        <phrase_text>Feature on portal</phrase_text>
-    </phrase>
-    <phrase title="demo_portal_unfeature_thread" addon_id="Demo/Portal">
-        <phrase_text>Remove from portal</phrase_text>
-    </phrase>
-    <phrase title="demo_portal_auto_feature_forum" addon_id="Demo/Portal">
-        <phrase_text>Auto-feature threads in this forum on the portal</phrase_text>
-    </phrase>
-    <phrase title="demo_portal_featured_by_x_on_y" addon_id="Demo/Portal">
-        <phrase_text>Featured by {name} on {date}</phrase_text>
-    </phrase>
+  <phrase title="demo_portal_auto_feature_threads" version_id="1000070" version_string="1.0.0"><![CDATA[Feature new threads on the portal]]></phrase>
+  <phrase title="demo_portal_auto_feature_threads_explain" version_id="1000070" version_string="1.0.0"><![CDATA[New threads in this forum are added to the portal automatically. This is separate from XenForo's own "Automatically feature threads" setting.]]></phrase>
+  <phrase title="demo_portal_feature_on_portal" version_id="1000070" version_string="1.0.0"><![CDATA[Feature on portal]]></phrase>
+  <phrase title="demo_portal_feature_thread_x_on_portal" version_id="1000070" version_string="1.0.0"><![CDATA[Feature the thread <em>{title}</em> on the portal?]]></phrase>
+  <phrase title="demo_portal_featured_threads" version_id="1000070" version_string="1.0.0"><![CDATA[Featured threads]]></phrase>
+  <phrase title="demo_portal_no_featured_threads" version_id="1000070" version_string="1.0.0"><![CDATA[No threads have been featured yet.]]></phrase>
+  <phrase title="demo_portal_remove_from_portal" version_id="1000070" version_string="1.0.0"><![CDATA[Remove from portal]]></phrase>
+  <phrase title="demo_portal_remove_thread_x_from_portal" version_id="1000070" version_string="1.0.0"><![CDATA[Remove the thread <em>{title}</em> from the portal?]]></phrase>
+  <phrase title="nav.demoPortal" version_id="1000070" version_string="1.0.0" global_cache="1"><![CDATA[Portal]]></phrase>
+  <phrase title="option.demoPortalThreadsPerPage" version_id="1000070" version_string="1.0.0"><![CDATA[Threads per page]]></phrase>
+  <phrase title="option_explain.demoPortalThreadsPerPage" version_id="1000070" version_string="1.0.0"><![CDATA[How many featured threads the portal shows on each page.]]></phrase>
+  <phrase title="option_group.demoPortal" version_id="1000070" version_string="1.0.0"><![CDATA[Demo: Portal]]></phrase>
+  <phrase title="option_group_description.demoPortal" version_id="1000070" version_string="1.0.0"><![CDATA[Options for the portal page.]]></phrase>
+  <phrase title="permission.demoPortal_feature" version_id="1000070" version_string="1.0.0"><![CDATA[Feature threads on the portal]]></phrase>
+  <phrase title="permission.demoPortal_view" version_id="1000070" version_string="1.0.0"><![CDATA[View the portal]]></phrase>
+  <phrase title="permission_interface.demoPortalPermissions" version_id="1000070" version_string="1.0.0"><![CDATA[Portal permissions]]></phrase>
+  <phrase title="widget_pos.demo_portal_sidebar" version_id="1000070" version_string="1.0.0"><![CDATA[Portal: Sidebar]]></phrase>
+  <phrase title="widget_pos_desc.demo_portal_sidebar" version_id="1000070" version_string="1.0.0"><![CDATA[Sidebar on the portal page.]]></phrase>
 </phrases>

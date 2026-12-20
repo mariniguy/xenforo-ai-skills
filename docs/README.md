@@ -78,5 +78,5 @@ New to XenForo add-ons? Read 01, 02 and 03 in order, then the
 
 - [`../xenforo.md`](../xenforo.md): all of this in one file.
 - [Cheatsheets](../cheatsheets/): PHP API, template tags, entity column types, field gotchas.
-- [Demo/Portal example add-on](../examples/demo-portal/): the PHP side of an add-on. Read its
-  [known issues](../examples/demo-portal/KNOWN-ISSUES.md) before copying anything else.
+- [Demo/Portal example add-on](../examples/demo-portal/README.md): a complete small add-on,
+  checked against the XenForo 2.3.8 source with `scripts/validate_addon.php`.

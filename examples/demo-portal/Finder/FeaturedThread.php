@@ -6,29 +6,22 @@ use XF\Mvc\Entity\Finder;
 
 class FeaturedThread extends Finder
 {
-    /**
-     * Limit results to threads in forums that have auto-feature enabled.
-     */
-    public function fromAutoFeatureForums(): self
-    {
-        $this->with('Thread.Forum');
-        $this->where('Thread.Forum.demo_portal_auto_feature', 1);
+	public function forPortal()
+	{
+		$visitor = \XF::visitor();
 
-        return $this;
-    }
+		$this->with([
+			'Thread',
+			'Thread.User',
+			'Thread.FirstPost',
+			'Thread.Forum',
+			// load the visitor's node permissions with the rows, so canView()
+			// below costs no extra queries
+			'Thread.Forum.Node.Permissions|' . $visitor->permission_combination_id,
+		]);
+		$this->where('Thread.discussion_state', 'visible');
+		$this->setDefaultOrder('featured_date', 'DESC');
 
-    /**
-     * Eager-load everything needed to render the portal view in one query.
-     */
-    public function withFullData(): self
-    {
-        $this->with([
-            'Thread',
-            'Thread.User',
-            'Thread.Forum',
-            'Thread.FirstPost',
-        ]);
-
-        return $this;
-    }
+		return $this;
+	}
 }

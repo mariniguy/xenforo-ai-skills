@@ -11,44 +11,71 @@ use XF\Db\Schema\Create;
 
 class Setup extends AbstractSetup
 {
-    use StepRunnerInstallTrait;
-    use StepRunnerUpgradeTrait;
-    use StepRunnerUninstallTrait;
+	use StepRunnerInstallTrait;
+	use StepRunnerUpgradeTrait;
+	use StepRunnerUninstallTrait;
 
-    // -------------------------------------------------------------------------
-    // Install steps
-    // -------------------------------------------------------------------------
+	// Every step checks before it changes anything, so an install that stopped
+	// halfway can simply be run again.
 
-    public function installStep1(): void
-    {
-        $this->schemaManager()->createTable('xf_demo_portal_featured_thread', function (Create $table) {
-            $table->addColumn('thread_id', 'int')->unsigned();
-            $table->addColumn('featured_date', 'int')->unsigned();
-            $table->addColumn('featured_user_id', 'int')->unsigned();
-            $table->addPrimaryKey('thread_id');
-        });
-    }
+	public function installStep1()
+	{
+		$sm = $this->schemaManager();
 
-    public function installStep2(): void
-    {
-        $this->schemaManager()->alterTable('xf_forum', function (Alter $table) {
-            $table->addColumn('demo_portal_auto_feature', 'tinyint')->unsigned()->setDefault(0);
-        });
-    }
+		if (!$sm->tableExists('xf_demo_portal_featured_thread'))
+		{
+			$sm->createTable('xf_demo_portal_featured_thread', function (Create $table)
+			{
+				$table->addColumn('thread_id', 'int');
+				$table->addColumn('featured_date', 'int');
+				$table->addColumn('featured_user_id', 'int')->setDefault(0);
+				$table->addPrimaryKey('thread_id');
+				$table->addKey('featured_date');
+			});
+		}
+	}
 
-    // -------------------------------------------------------------------------
-    // Uninstall steps
-    // -------------------------------------------------------------------------
+	public function installStep2()
+	{
+		$sm = $this->schemaManager();
 
-    public function uninstallStep1(): void
-    {
-        $this->schemaManager()->dropTable('xf_demo_portal_featured_thread');
-    }
+		if (!$sm->columnExists('xf_forum', 'demo_portal_auto_feature'))
+		{
+			$sm->alterTable('xf_forum', function (Alter $table)
+			{
+				$table->addColumn('demo_portal_auto_feature', 'tinyint')->setDefault(0);
+			});
+		}
+	}
 
-    public function uninstallStep2(): void
-    {
-        $this->schemaManager()->alterTable('xf_forum', function (Alter $table) {
-            $table->dropColumns(['demo_portal_auto_feature']);
-        });
-    }
+	public function installStep3()
+	{
+		// Everyone who can view nodes may view the portal; moderators who can
+		// manage any thread may feature. REPLACE INTO makes this safe to repeat.
+		$this->applyGlobalPermission('demoPortal', 'view', 'general', 'viewNode');
+		$this->applyGlobalPermission('demoPortal', 'feature', 'forum', 'manageAnyThread');
+	}
+
+	public function uninstallStep1()
+	{
+		$this->schemaManager()->dropTable('xf_demo_portal_featured_thread');
+	}
+
+	public function uninstallStep2()
+	{
+		$sm = $this->schemaManager();
+
+		if ($sm->columnExists('xf_forum', 'demo_portal_auto_feature'))
+		{
+			$sm->alterTable('xf_forum', function (Alter $table)
+			{
+				$table->dropColumns(['demo_portal_auto_feature']);
+			});
+		}
+	}
+
+	public function uninstallStep3()
+	{
+		$this->db()->delete('xf_permission_entry', "permission_group_id = 'demoPortal'");
+	}
 }

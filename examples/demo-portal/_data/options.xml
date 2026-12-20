@@ -1,13 +1,9 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <options>
-    <option id="demoPortalThreadsPerPage"
-            group_id="demoPortal"
-            display_order="10"
-            edit_format="spinbox"
-            data_type="positive_integer"
-            addon_id="Demo/Portal">
-        <title>Threads per page on portal</title>
-        <explain>Number of featured threads shown per page on the portal index.</explain>
-        <option_value>10</option_value>
-    </option>
+  <option option_id="demoPortalThreadsPerPage" edit_format="spinbox" data_type="positive_integer" advanced="0">
+    <default_value>10</default_value>
+    <edit_format_params>min=1
+max=100</edit_format_params>
+    <relation group_id="demoPortal" display_order="10"/>
+  </option>
 </options>

@@ -2,17 +2,18 @@
 
 namespace Demo\Portal;
 
-use XF\Pub\App;
+use XF\Mvc\Entity\Entity;
+use XF\Mvc\Entity\Manager;
+use XF\Mvc\Entity\Structure;
 
 class Listener
 {
-    /**
-     * app_pub_start event: register the portal nav tab as active when
-     * the current controller belongs to this addon.
-     */
-    public static function appPubStart(App $app): void
-    {
-        // Nothing needed here for basic operation; used as a hook point for
-        // registering custom services, extending the visitor, etc.
-    }
+	/**
+	 * entity_structure, hint XF\Entity\Forum: declare the column Setup adds to
+	 * xf_forum so the Forum entity can read and save it.
+	 */
+	public static function forumEntityStructure(Manager $em, Structure &$structure)
+	{
+		$structure->columns['demo_portal_auto_feature'] = ['type' => Entity::BOOL, 'default' => false];
+	}
 }

@@ -169,6 +169,7 @@ Extension:  Class extension (XFCP) · Code event listener
 Install:    Setup.php (schema) + _data/*.xml (master data)
 ```
 
-For PHP structure, `examples/demo-portal/` shows the entity, finder, repository,
-controller and class extensions. Its `_data/` XML and template have known errors
-(see `examples/demo-portal/KNOWN-ISSUES.md`): don't copy those.
+`examples/demo-portal/` is a complete small add-on (entity, finder, repository,
+controller, class extensions, listener, `_data` XML, templates and template
+modifications) checked with `scripts/validate_addon.php` against XenForo 2.3.8.
+It hasn't been installed on a live board; its README says what each file shows.

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<template_modifications>
+  <modification type="admin" template="forum_edit" modification_key="demo_portal_forum_edit_auto_feature" description="Auto-feature checkbox on the forum edit form" execution_order="10" enabled="1" action="str_replace">
+    <find><![CDATA[<xf:option name="find_new"]]></find>
+    <replace><![CDATA[<xf:option name="demo_portal_auto_feature" selected="$forum.demo_portal_auto_feature"
+					label="{{ phrase('demo_portal_auto_feature_threads') }}"
+					hint="{{ phrase('demo_portal_auto_feature_threads_explain') }}" />
+
+				$0]]></replace>
+  </modification>
+  <modification type="public" template="thread_view" modification_key="demo_portal_thread_tools_feature" description="Feature / remove link in the thread tools menu" execution_order="10" enabled="1" action="str_replace">
+    <find><![CDATA[<!--[XF:thread_tools_menu:top]-->]]></find>
+    <replace><![CDATA[$0
+											<xf:if is="$xf.visitor.hasPermission('demoPortal', 'feature')">
+												<a href="{{ link('threads/demo-portal-feature', $thread) }}" data-xf-click="overlay" class="menu-linkRow">{{ $thread.DemoPortalFeatured ? phrase('demo_portal_remove_from_portal') : phrase('demo_portal_feature_on_portal') }}</a>
+											</xf:if>]]></replace>
+  </modification>
+</template_modifications>

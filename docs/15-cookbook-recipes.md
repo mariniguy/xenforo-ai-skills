@@ -445,5 +445,4 @@ The route's `build_link` setting controls how the entity is turned into a slug
 
 **See also:** `docs/03` (entities/finders/repositories — the data layer every
 recipe builds on), `cheatsheets/php-api.md` (one-line method lookups), and
-`examples/demo-portal/` (the PHP side of an add-on tying these together; read its
-`KNOWN-ISSUES.md` before copying anything else).
+`examples/demo-portal/` (a complete small add-on tying these together).

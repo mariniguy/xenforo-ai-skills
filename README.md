@@ -98,7 +98,7 @@ Options:
 |---|---|---|
 | Install into one project | `… \| bash -s -- --project .` | `& ([scriptblock]::Create((irm …))) -Scope Project` |
 | Remove the skills | `… \| bash -s -- --uninstall` | `& ([scriptblock]::Create((irm …))) -Uninstall` |
-| Pin a release | `… \| XF_SKILLS_REF=v2.1.0 bash` | `$env:XF_SKILLS_REF = 'v2.1.0'` first |
+| Pin a release | `… \| XF_SKILLS_REF=v2.2.0 bash` | `$env:XF_SKILLS_REF = 'v2.2.0'` first |
 
 From a clone, run `./install.sh` or `.\install.ps1` with the same options.
 
@@ -207,10 +207,12 @@ The add-on folder I was given (`my-addon`) is empty, so I couldn't look at your 
 <details>
 <summary><b>The release check on this repo's own example add-on</b> (it found real bugs)</summary>
 
-We pointed `xenforo-release-check` at [`examples/demo-portal`](examples/demo-portal/).
-It refused to pass it, and all seven blockers were real: we confirmed each one
-against the XenForo 2.3.8 source and listed them in
-[`KNOWN-ISSUES.md`](examples/demo-portal/KNOWN-ISSUES.md). Excerpt:
+We pointed `xenforo-release-check` at the first version of
+[`examples/demo-portal`](examples/demo-portal/). It refused to pass it, and all
+seven blockers were real: we confirmed each one against the XenForo 2.3.8 source.
+The example has since been rebuilt and now passes
+[`scripts/validate_addon.php`](scripts/validate_addon.php). Excerpt from that
+first run:
 
 **Verdict: not ready to release.** I found seven blockers. Any one of them breaks install, breaks the portal page, or exposes private content. I didn't change any files.
 
@@ -372,11 +374,11 @@ xenforo-ai-skills/
 ├── playbooks/      12 lessons from 36 production add-ons
 ├── docs/           31 reference docs, grouped in docs/README.md
 ├── cheatsheets/    PHP API, template tags, column types, field gotchas
-├── examples/       Demo/Portal add-on (PHP structure), XF1 → XF2 notes
+├── examples/       Demo/Portal example add-on, XF1 → XF2 notes
 ├── templates/      CLAUDE.md for your own add-on projects
 ├── xenforo.md      the whole reference in one file
 ├── assets/         banner, icons, demo and social preview
-├── scripts/        builds the docs site
+├── scripts/        validate_addon.php (static checks against XenForo's source), docs site build
 └── install.sh / install.ps1
 ```
 

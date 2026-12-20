@@ -1,9 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <option_groups>
-    <group id="demoPortal"
-           display_order="1000"
-           addon_id="Demo/Portal">
-        <title>Demo Portal</title>
-        <description>Settings for the Demo Portal addon.</description>
-    </group>
+  <group group_id="demoPortal" icon="fa-newspaper" display_order="1000" debug_only="0"/>
 </option_groups>
