@@ -42,7 +42,9 @@ directory that contains `xenforo.md` (when installed as a plugin it is
    avoid it.
 5. For anything not covered in `docs/`, fall back to `xenforo.md` (the 4,000-line
    single-file mega-reference) and search it.
-6. Mirror the structure of `examples/demo-portal/` for a complete, real add-on.
+6. Never hand-write `_data/*.xml`. Create routes, options, permissions, phrases,
+   templates and navigation in the Admin CP with development mode on, then run
+   `xf-dev:export`. XML samples in the docs show the shape only.
 
 Sibling skills in this pack: **`xenforo-debug`** (diagnose a broken add-on or
 forum) and **`xenforo-release-check`** (the gate before any zip ships).
@@ -155,5 +157,6 @@ Extension:  Class extension (XFCP) · Code event listener
 Install:    Setup.php (schema) + _data/*.xml (master data)
 ```
 
-When in doubt, open `examples/demo-portal/` — it is a complete, working add-on that
-demonstrates the entity → repository → controller → template → _data flow end to end.
+For PHP structure, `examples/demo-portal/` shows the entity, finder, repository,
+controller and class extensions. Its `_data/` XML and template have known errors
+(see `examples/demo-portal/KNOWN-ISSUES.md`): don't copy those.

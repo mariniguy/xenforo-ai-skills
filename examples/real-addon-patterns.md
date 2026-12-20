@@ -821,7 +821,8 @@ XenForo_Application::setSimpleCacheData('myKey', $value);  // pass false to dele
 
 ## 14. XF2 Patterns (Demo Portal addon in this repo)
 
-The `examples/demo-portal/` directory is a complete XF2 addon. Key differences from XF1:
+The `examples/demo-portal/` directory shows an XF2 add-on's PHP classes (its `_data`
+XML and template have known errors: see `KNOWN-ISSUES.md` there). Key differences from XF1:
 
 ### Entity (replaces DataWriter + Model row)
 ```php

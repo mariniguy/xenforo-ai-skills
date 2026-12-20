@@ -46,7 +46,8 @@ Install/upgrade/uninstall: Setup.php (schema) + _data/*.xml (master data)
 
 1. Before writing code for a subsystem, **read the matching reference doc** (the
    `xenforo-addon-dev` skill indexes them). Don't guess method or column names.
-2. Mirror `examples/demo-portal/` for structure.
+2. Never hand-write `_data/*.xml`: create items in the Admin CP with development
+   mode on and run `xf-dev:export`.
 3. Keep entities, repositories, finders, controllers, and templates in their
    correct directories (`Entity/`, `Repository/`, `Finder/`, `Pub/Controller/`,
    `Admin/Controller/`, `templates/`).
