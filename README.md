@@ -1,251 +1,291 @@
-# XenForo Add-on Development Reference for AI
+<div align="center">
 
-> **The most comprehensive XenForo 2.3+ add-on development reference available.**  
-> Built from the official XenForo developer documentation, real add-on source code, and hands-on examples. Designed so AI assistants can write correct, idiomatic XenForo add-ons without hallucinating APIs.
->
-> **Installable as a Claude Code plugin/skill** — one command and Claude loads this entire reference as on-demand context. See [Use this with Claude](#use-this-with-claude).
+# XenForo Skills for AI
 
----
+**Teach Claude (or any coding agent) to build XenForo 2.3 add-ons that install cleanly, upgrade safely and survive real forums.**
 
-## What is this?
+[![XenForo 2.3](https://img.shields.io/badge/XenForo-2.3.x-1d4f91)](https://xenforo.com/docs/dev/)
+[![PHP 7.2+](https://img.shields.io/badge/PHP-7.2%2B-777bb4)](#version-targeting)
+[![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-d97757)](#quick-start)
+[![Skills](https://img.shields.io/badge/skills-3-2ea44f)](#the-three-skills)
+[![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 
-This repository is a structured knowledge base for building XenForo 2.x add-ons. It contains:
+[Quick start](#quick-start) · [Skills](#the-three-skills) · [Playbooks](#playbooks-what-breaks-in-production) · [Reference](#reference-docs) · [Other agents](#other-install-options)
 
-- **`xenforo.md`** — Single-file mega-reference (4,000+ lines) covering every concept with working PHP/XML/HTML code examples
-- **`docs/`** — 31 topic-by-topic deep dives sourced directly from xenforo.com documentation
-- **`examples/`** — Real, complete add-on code (including the official Demo/Portal tutorial addon)
-- **`cheatsheets/`** — Quick-reference tables for the PHP API, template tags, entity column types
-- **`skills/` + `.claude-plugin/`** — A ready-to-install [Claude Code](https://claude.ai/code) skill so AI agents can pull this reference in automatically
-- **`addons/`** — Downloaded free add-ons from xenforo.com/community for pattern reference
+</div>
 
 ---
 
-## Use this with Claude
+AI models write XenForo code badly in two ways. They invent APIs, often
+mixing in XenForo 1.x patterns (`DataWriter`, `library/`, `_Model`). And
+even when the code is right, they don't know what breaks once it reaches a
+live forum: an upgrade step that never runs, a template modification that
+misses on a custom theme, two add-ons whose helpers collide, a social login
+that lets anyone register with someone else's email.
 
-The whole point of this repo: give Claude (or any agent) accurate XenForo context so it stops hallucinating APIs. Pick whichever install method fits.
+This repository fixes both. It packages a **version-correct XenForo 2.3
+reference** and **field playbooks from 36 production add-ons** as three
+skills that Claude loads only when a task needs them.
 
-### Option A — Claude Code plugin (recommended)
+## What's inside
 
-Install straight from GitHub inside Claude Code:
+| | |
+|---|---|
+| **3 skills** | `xenforo-addon-dev` (build), `xenforo-debug` (diagnose), `xenforo-release-check` (ship) |
+| **12 playbooks** | What goes wrong in production and what to do instead, from 36 live add-ons and well over a hundred releases |
+| **31 reference docs** | Topic-by-topic deep dives based on the official developer documentation, about 13,000 lines |
+| **`xenforo.md`** | The whole reference in one 4,000-line file, for agents that prefer a single context file |
+| **4 cheatsheets** | PHP API, template tags, entity column types, and a one-page list of field gotchas |
+| **Example add-on** | The complete Demo/Portal tutorial add-on: entity → repository → controller → template → `_data` |
+| **`CLAUDE.md` template** | Drop-in standing context for any XenForo add-on project |
+
+## Quick start
+
+In Claude Code:
 
 ```text
-/plugin marketplace add mariniguy/xenforo-addon-ai-reference
-/plugin install xenforo-addon-dev@xenforo-addon-ai-reference
+/plugin marketplace add mariniguy/xenforo-ai-skills
+/plugin install xenforo-skills@xenforo-ai-skills
 ```
 
-Claude now has the **`xenforo-addon-dev`** skill. Ask it to build a XenForo add-on and it auto-loads the right docs on demand (progressive disclosure — no context bloat until needed).
+Then just ask:
 
-### Option B — Install script (copies the skill locally)
+```text
+Build a XenForo 2.3 add-on that adds a "Hot today" sidebar widget listing the
+five most active threads of the last 24 hours. Make a release zip I can
+upload.
+```
 
-Clone the repo, then run the installer for your OS:
+```text
+After installing my add-on, deleting a user fails with "Table
+'xf_vendor_log' doesn't exist". Find out why.
+```
+
+```text
+Bump the version and build the release zip.
+```
+
+Claude picks the right skill, reads the matching docs and playbooks, and
+works from facts instead of guesses.
+
+> **Upgrading from `xenforo-addon-ai-reference`?** The repo was renamed
+> (GitHub redirects the old URL), and the marketplace and plugin names
+> changed. Remove the old one and add the new one:
+>
+> ```text
+> /plugin uninstall xenforo-addon-dev@xenforo-addon-ai-reference
+> /plugin marketplace remove xenforo-addon-ai-reference
+> /plugin marketplace add mariniguy/xenforo-ai-skills
+> /plugin install xenforo-skills@xenforo-ai-skills
+> ```
+
+## The three skills
+
+| Skill | Use it for | Triggers on |
+|---|---|---|
+| [`xenforo-addon-dev`](skills/xenforo-addon-dev/SKILL.md) | Writing and changing add-on code | XenForo, XF2, XFCP, `cmd.php`, `addon.json`, `_data/`, `src/addons/`, entities, templates, Setup.php… |
+| [`xenforo-debug`](skills/xenforo-debug/SKILL.md) | Finding the cause of a problem before touching code | "Oops! We ran into some problems", HTTP 500, error 1146, stuck installs, missing features, alerts not arriving, provider key errors |
+| [`xenforo-release-check`](skills/xenforo-release-check/SKILL.md) | The gate before any zip ships | "make the release zip", "bump the version", Setup.php or `_data` changes |
+
+Each skill indexes **task → file**, so Claude reads one or two focused
+documents instead of loading 20,000 lines up front.
+
+## Playbooks: what breaks in production
+
+The `docs/` explain how XenForo works. The [playbooks](playbooks/) explain
+what goes wrong when you ship. Every rule traces back to a real bug,
+support thread or owner request, and core behaviours were checked against
+the XenForo 2.3.8 source.
+
+| # | Playbook | Examples of what you'll learn |
+|---|---|---|
+| 01 | [Shipping, versions and upgrades](playbooks/01-shipping-versions-upgrades.md) | Why a same-version zip leaves tables missing; idempotent and repair steps; renaming an add-on ID without losing data |
+| 02 | [Verification and testing](playbooks/02-verification-testing.md) | A static release gate; integration tests on real XF code; what SQLite can't tell you |
+| 03 | [Debugging by symptom](playbooks/03-debugging-symptoms.md) | Symptom → cause → confirm → fix for the errors admins actually report |
+| 04 | [Class extensions and hooks](playbooks/04-class-extensions-hooks.md) | How two add-ons' helpers collide through XFCP; keeping core flows safe from your bugs |
+| 05 | [Templates, styles and UI](playbooks/05-templates-styles-ui.md) | Why template modifications miss on live themes; nav placement; 2.3 icon sprites; popups that really show once |
+| 06 | [Permissions, moderation and privacy](playbooks/06-permissions-moderation-privacy.md) | Core visibility rules that custom staff tools trip over; hidden features; privacy defaults |
+| 07 | [Alerts, jobs and notifications](playbooks/07-alerts-jobs-notifications.md) | Alerting a whole forum safely; "why didn't X get the alert?"; jobs that wait for a page view |
+| 08 | [Anti-spam, abuse and bots](playbooks/08-anti-spam-abuse-bots.md) | Scoring instead of rate limits; Unicode tricks; counting real guests despite scrapers |
+| 09 | [Payments, credits and commerce](playbooks/09-payments-credits-commerce.md) | The payment callback pipeline; discounts; a wallet ledger that can't double-spend |
+| 10 | [Connected accounts and social login](playbooks/10-connected-accounts-social-login.md) | The verified-email rule; a Discord provider; why built-in Microsoft login fails |
+| 11 | [Embeds, BB codes and content](playbooks/11-embeds-bbcode-content.md) | Embeds that don't depend on server fetches; rendering AI output safely |
+| 12 | [Working with AI agents](playbooks/12-working-with-ai-agents.md) | How to brief an agent, and what a good handover looks like |
+
+Short on time? Read the [one-page field gotchas](cheatsheets/field-gotchas.md).
+
+## Reference docs
+
+<details>
+<summary><strong>All 31 reference docs</strong> (click to expand)</summary>
+
+| Topic | Doc |
+|---|---|
+| Dev environment, config.php, debug/dev mode, CLI | [01-setup-environment](docs/01-setup-environment.md) |
+| addon.json, directory layout, namespaces | [02-addon-structure](docs/02-addon-structure.md) |
+| Entities, finders, repositories | [03-entities-finders-repositories](docs/03-entities-finders-repositories.md) |
+| Controllers, routing, reply types | [04-controllers-routing](docs/04-controllers-routing.md) |
+| Templates, `<xf:>` tags, forms | [05-templates](docs/05-templates.md) |
+| Services, jobs, cron | [06-services-jobs-cron](docs/06-services-jobs-cron.md) |
+| Handlers, content types, alerts/reports/approval | [07-handlers-content-types](docs/07-handlers-content-types.md) |
+| Permissions, options, phrases | [08-permissions-options-phrases](docs/08-permissions-options-phrases.md) |
+| User and content criteria | [09-criteria-system](docs/09-criteria-system.md) |
+| REST API and webhooks | [10-rest-api](docs/10-rest-api.md) |
+| Setup.php schema and migrations | [11-schema-migrations](docs/11-schema-migrations.md) |
+| Code event listeners and class extensions | [12-events-listeners-extensions](docs/12-events-listeners-extensions.md) |
+| Widgets and widget positions | [13-widgets](docs/13-widgets.md) |
+| Dev tools, build and release | [14-build-release-devtools](docs/14-build-release-devtools.md) |
+| Cookbook: common recipes | [15-cookbook-recipes](docs/15-cookbook-recipes.md) |
+| Styles, Less, Designer mode | [16-styles-less-designer-mode](docs/16-styles-less-designer-mode.md) |
+| Style properties and template modifications | [17-style-properties-template-modifications](docs/17-style-properties-template-modifications.md) |
+| Navigation and display order | [18-navigation-display-order](docs/18-navigation-display-order.md) |
+| General concepts and conventions | [19-general-concepts](docs/19-general-concepts.md) |
+| Template syntax, exhaustive | [20-template-syntax-reference](docs/20-template-syntax-reference.md) |
+| BB codes, media sites, editor | [21-bbcode-media-editor](docs/21-bbcode-media-editor.md) |
+| Reactions, content voting, tags | [22-reactions-voting-tags](docs/22-reactions-voting-tags.md) |
+| Phrases and languages | [23-phrases-languages](docs/23-phrases-languages.md) |
+| config.php options and caching | [24-config-php-caching](docs/24-config-php-caching.md) |
+| REST API endpoint catalog | [25-rest-api-endpoints](docs/25-rest-api-endpoints.md) |
+| Forums, nodes, thread types | [26-forums-nodes-thread-types](docs/26-forums-nodes-thread-types.md) |
+| Attachments, smilies, censoring, Giphy | [27-attachments-smilies-censoring-giphy](docs/27-attachments-smilies-censoring-giphy.md) |
+| Connected accounts and OAuth | [28-connected-accounts-oauth](docs/28-connected-accounts-oauth.md) |
+| Friendly URLs, routing, SEO | [29-friendly-urls-routing-seo](docs/29-friendly-urls-routing-seo.md) |
+| Email, spam, CAPTCHA, PWA | [30-email-spam-captcha-pwa](docs/30-email-spam-captcha-pwa.md) |
+| API keys, payments, options, add-on management | [31-apikeys-payments-options-addons](docs/31-apikeys-payments-options-addons.md) |
+
+</details>
+
+Quick lookups: [PHP API](cheatsheets/php-api.md) ·
+[template tags](cheatsheets/template-tags.md) ·
+[entity column types](cheatsheets/entity-column-types.md) ·
+[field gotchas](cheatsheets/field-gotchas.md) ·
+[Demo/Portal add-on](examples/demo-portal/) ·
+[XF1 → XF2 patterns](examples/real-addon-patterns.md)
+
+## Other install options
+
+### Install script (copies the skills locally)
 
 ```bash
-# macOS / Linux — install for your user (~/.claude)
+# macOS / Linux: for your user (~/.claude/skills)
 ./install.sh
-
-# …or into a specific project's .claude/
+# or into one project
 ./install.sh --project /path/to/your-xenforo-addon
 ```
 
 ```powershell
-# Windows PowerShell — install for your user
+# Windows PowerShell
 .\install.ps1
-
-# …or into a specific project
 .\install.ps1 -Scope Project -ProjectDir C:\dev\my-xenforo-addon
 ```
 
-This drops a self-contained `xenforo-addon-dev` skill (SKILL.md + `xenforo.md` + `docs/` + `cheatsheets/` + `examples/`) into `.claude/skills/`.
+### Drop-in project context
 
-### Option C — Drop-in project context
+Copy [`templates/CLAUDE.md`](templates/CLAUDE.md) to the root of your add-on
+project. Claude Code reads it automatically. It carries the mental model,
+the field rules and the handover format. Combine it with the plugin for the
+full reference.
 
-Copy [`templates/CLAUDE.md`](templates/CLAUDE.md) to the root of your XenForo add-on project. Claude Code reads it automatically as standing context. Combine with Option A or B for the full reference.
+### Other agents (Cursor, Codex, Copilot, Gemini, …)
 
-### Option D — Manual / other agents
+Everything is plain Markdown. Point your agent at:
 
-Point any tool at the raw files: start with [`xenforo.md`](xenforo.md) (everything in one file), or feed the relevant [`docs/`](docs/) file for the subsystem you're working on. The [SKILL.md](skills/xenforo-addon-dev/SKILL.md) index maps task → file.
+- [`skills/xenforo-addon-dev/SKILL.md`](skills/xenforo-addon-dev/SKILL.md) as the index (task → file);
+- [`cheatsheets/field-gotchas.md`](cheatsheets/field-gotchas.md) as always-on rules;
+- [`xenforo.md`](xenforo.md) if you want one file with everything.
 
----
+For tools with a rules file (`AGENTS.md`, `.cursor/rules`,
+`.github/copilot-instructions.md`), paste the contents of
+`templates/CLAUDE.md` there.
 
-## Quick navigation
+## Repository layout
 
-| What you need | Where to look |
-|---|---|
-| Everything in one place | [`xenforo.md`](xenforo.md) |
-| Setting up a dev environment | [`docs/01-setup-environment.md`](docs/01-setup-environment.md) |
-| Add-on structure / addon.json / CLI | [`docs/02-addon-structure.md`](docs/02-addon-structure.md) |
-| Entities, Finders, Repositories | [`docs/03-entities-finders-repositories.md`](docs/03-entities-finders-repositories.md) |
-| Controllers and Routing | [`docs/04-controllers-routing.md`](docs/04-controllers-routing.md) |
-| Templates (syntax, tags, forms) | [`docs/05-templates.md`](docs/05-templates.md) |
-| Services, Jobs, Cron | [`docs/06-services-jobs-cron.md`](docs/06-services-jobs-cron.md) |
-| Handlers and Content Types | [`docs/07-handlers-content-types.md`](docs/07-handlers-content-types.md) |
-| Permissions, Options, Phrases | [`docs/08-permissions-options-phrases.md`](docs/08-permissions-options-phrases.md) |
-| Criteria system | [`docs/09-criteria-system.md`](docs/09-criteria-system.md) |
-| REST API and Webhooks | [`docs/10-rest-api.md`](docs/10-rest-api.md) |
-| Schema & migrations (Setup.php) | [`docs/11-schema-migrations.md`](docs/11-schema-migrations.md) |
-| Events, listeners, class extensions | [`docs/12-events-listeners-extensions.md`](docs/12-events-listeners-extensions.md) |
-| Widgets & widget positions | [`docs/13-widgets.md`](docs/13-widgets.md) |
-| Dev tools, build & release | [`docs/14-build-release-devtools.md`](docs/14-build-release-devtools.md) |
-| Cookbook — common recipes | [`docs/15-cookbook-recipes.md`](docs/15-cookbook-recipes.md) |
-| Styles, Less & Designer mode | [`docs/16-styles-less-designer-mode.md`](docs/16-styles-less-designer-mode.md) |
-| Style properties & template modifications | [`docs/17-style-properties-template-modifications.md`](docs/17-style-properties-template-modifications.md) |
-| Navigation & display order | [`docs/18-navigation-display-order.md`](docs/18-navigation-display-order.md) |
-| General concepts & conventions | [`docs/19-general-concepts.md`](docs/19-general-concepts.md) |
-| Template syntax reference (deep) | [`docs/20-template-syntax-reference.md`](docs/20-template-syntax-reference.md) |
-| BB codes, media sites & editor | [`docs/21-bbcode-media-editor.md`](docs/21-bbcode-media-editor.md) |
-| Reactions, content voting & tags | [`docs/22-reactions-voting-tags.md`](docs/22-reactions-voting-tags.md) |
-| Phrases & languages (localization) | [`docs/23-phrases-languages.md`](docs/23-phrases-languages.md) |
-| config.php options & caching | [`docs/24-config-php-caching.md`](docs/24-config-php-caching.md) |
-| REST API endpoint catalog | [`docs/25-rest-api-endpoints.md`](docs/25-rest-api-endpoints.md) |
-| Forums, nodes & thread types | [`docs/26-forums-nodes-thread-types.md`](docs/26-forums-nodes-thread-types.md) |
-| Attachments, smilies, censoring & Giphy | [`docs/27-attachments-smilies-censoring-giphy.md`](docs/27-attachments-smilies-censoring-giphy.md) |
-| Connected accounts & social login (OAuth) | [`docs/28-connected-accounts-oauth.md`](docs/28-connected-accounts-oauth.md) |
-| Friendly URLs, routing & SEO | [`docs/29-friendly-urls-routing-seo.md`](docs/29-friendly-urls-routing-seo.md) |
-| Email, spam, CAPTCHA & PWA | [`docs/30-email-spam-captcha-pwa.md`](docs/30-email-spam-captcha-pwa.md) |
-| API keys, payments, options & add-on management | [`docs/31-apikeys-payments-options-addons.md`](docs/31-apikeys-payments-options-addons.md) |
-| PHP API quick reference | [`cheatsheets/php-api.md`](cheatsheets/php-api.md) |
-| Template tag reference | [`cheatsheets/template-tags.md`](cheatsheets/template-tags.md) |
-| Entity column types | [`cheatsheets/entity-column-types.md`](cheatsheets/entity-column-types.md) |
-| Complete working add-on (Demo/Portal) | [`examples/demo-portal/`](examples/demo-portal/) |
-| Real add-on patterns | [`examples/real-addon-patterns.md`](examples/real-addon-patterns.md) |
-
----
-
-## XenForo 2.3+ — Key concepts at a glance
-
-### The \XF facade (use everywhere)
-```php
-\XF::app()                          // Application container
-\XF::db()                           // Database adapter
-\XF::em()                           // Entity manager
-\XF::finder('XF:User')             // Build a finder query
-\XF::repository('XF:User')         // Get a repository
-\XF::service('XF:Thread\Creator')  // Instantiate a service
-\XF::visitor()                      // Current user entity (user_id=0 = guest)
-\XF::options()                      // Board options object
-\XF::phrase('phrase_name')          // Get a phrase
-\XF::$time                          // Current request timestamp
-\XF::extendClass('XF\\Foo\\Bar')   // Resolve extended class (use before new)
+```
+xenforo-ai-skills/
+├── skills/
+│   ├── xenforo-addon-dev/SKILL.md      build: index of docs + playbooks, golden rules
+│   ├── xenforo-debug/SKILL.md          diagnose: symptom → cause procedure
+│   └── xenforo-release-check/SKILL.md  ship: pre-release checklist
+├── playbooks/      12 field playbooks from 36 production add-ons
+├── docs/           31 reference docs (official docs, organised by topic)
+├── cheatsheets/    PHP API, template tags, column types, field gotchas
+├── examples/       Demo/Portal add-on, XF1 → XF2 pattern notes
+├── templates/      CLAUDE.md for your own add-on projects
+├── xenforo.md      the whole reference in one file
+├── .claude-plugin/ plugin + marketplace manifests
+└── install.sh / install.ps1
 ```
 
-### Minimal add-on structure
+## XenForo 2.3 at a glance
+
+<details>
+<summary><strong>The mental model and the smallest useful snippets</strong></summary>
+
+```
+Request → Route (_data/routes.xml) → Controller action (Pub/ or Admin/Controller)
+        → Repository/Finder builds query → Entity rows
+        → $this->view('Vendor\AddOn:X', 'template_name', $params)
+        → Template (.html, <xf:...>) renders → Reply
+Background: Service (business logic) · Job (queue) · Cron (scheduled)
+Extension:  Class extension (XFCP) · Code event listener
+Install:    Setup.php (schema) + _data/*.xml (master data)
+```
+
+```php
+\XF::app()   \XF::db()   \XF::em()
+\XF::finder('Vendor\AddOn:Thing')       // query builder
+\XF::repository('Vendor\AddOn:Thing')   // shared query logic
+\XF::service('Vendor\AddOn:Thing\Creator', $arg)
+\XF::visitor()                          // current user; user_id 0 = guest
+\XF::options()   \XF::phrase('key')   \XF::$time
+```
+
 ```
 src/addons/Vendor/AddOn/
-├── addon.json          ← REQUIRED: title, version_id, version_string, dev
-├── Setup.php           ← install/upgrade/uninstall schema steps
-├── Listener.php        ← all code event listeners
-├── Entity/MyThing.php
-├── Repository/MyThing.php
-├── Pub/Controller/MyThing.php
-├── Admin/Controller/MyThing.php
-├── _data/              ← exported XML master data (ship this)
-└── _output/            ← dev-mode JSON/HTML files (do NOT ship)
+├── addon.json        title, version_id, version_string
+├── Setup.php         install / upgrade / uninstall steps
+├── Entity/  Repository/  Finder/  Service/  Job/  Cron/
+├── Pub/Controller/   Admin/Controller/
+├── XF/               class extensions of core classes
+├── _data/            exported master data: ship this
+└── _output/          dev-mode export: never ship this
 ```
-
-### Entity (database row wrapper)
-```php
-class MyThing extends \XF\Mvc\Entity\Entity
-{
-    public static function getStructure(Structure $structure)
-    {
-        $structure->table      = 'xf_vendor_mything';
-        $structure->shortName  = 'Vendor\AddOn:MyThing';
-        $structure->primaryKey = 'thing_id';
-        $structure->columns    = [
-            'thing_id'     => ['type' => self::UINT, 'autoIncrement' => true],
-            'user_id'      => ['type' => self::UINT, 'default' => 0],
-            'title'        => ['type' => self::STR, 'maxLength' => 150, 'required' => true],
-            'created_date' => ['type' => self::UINT, 'default' => 0],
-            'is_active'    => ['type' => self::BOOL, 'default' => true],
-        ];
-        $structure->relations  = [
-            'User' => ['entity' => 'XF:User', 'type' => self::TO_ONE,
-                       'conditions' => 'user_id', 'primary' => true],
-        ];
-        return $structure;
-    }
-}
-```
-
-### Controller action
-```php
-public function actionIndex()
-{
-    $page    = $this->filterPage();
-    $perPage = 20;
-    $finder  = $this->finder('Vendor\AddOn:MyThing')->order('created_date', 'DESC');
-
-    $viewParams = [
-        'things' => $finder->limitByPage($page, $perPage)->fetch(),
-        'total'  => $finder->total(),
-        'page'   => $page,
-        'perPage'=> $perPage,
-    ];
-    return $this->view('Vendor\AddOn:Index', 'vendor_addon_index', $viewParams);
-}
-```
-
-### Template
-```html
-<xf:title>{{ phrase('vendor_addon_title') }}</xf:title>
-<xf:foreach loop="$things" value="$thing">
-    <div class="block-row">
-        <h3>{$thing.title}</h3>
-        <span class="u-muted"><xf:date time="{$thing.created_date}" /></span>
-    </div>
-<xf:else />
-    <div class="blockMessage">{{ phrase('no_items_found') }}</div>
-</xf:foreach>
-<xf:pagenav page="{$page}" perpage="{$perPage}" total="{$total}" link="vendor-addon" />
-```
-
----
-
-## Add-on development workflow
 
 ```sh
-# 1. Create the add-on
 php cmd.php xf-addon:create
-
-# 2. Enable development mode in src/config.php
-# $config['development']['enabled'] = true;
-# $config['development']['defaultAddOn'] = 'Vendor/AddOn';
-
-# 3. Run install steps after writing Setup.php
-php cmd.php xf-addon:install-step Vendor/AddOn 1
-
-# 4. Create routes, listeners, class extensions in ACP (dev mode)
-
-# 5. Export development output
 php cmd.php xf-dev:export --addon Vendor/AddOn
-
-# 6. Build for release
-php cmd.php xf-addon:build-release Vendor/AddOn
-# → _releases/Vendor-AddOn-1.0.0.zip
+php cmd.php xf-addon:build-release Vendor/AddOn   # → _releases/Vendor-AddOn-x.y.z.zip
+php cmd.php xf:run-jobs                           # run queued jobs (cron this every minute)
 ```
 
----
+</details>
 
 ## Version targeting
 
-This reference targets **XenForo 2.3.x** (latest stable line as of 2026).
+- **XenForo 2.3.x.** Core behaviours in the playbooks were checked against 2.3.8.
+- **PHP 7.2+** (8.1+ recommended). Code that claims 7.2 support must lint on 7.2.
+- **MySQL 5.7+ / MariaDB 10.3+.**
+- Nothing here applies to XenForo 1.x.
 
-- Minimum PHP: 7.2 (PHP 8.1+ strongly recommended)
-- MySQL: 5.7+ / MariaDB 10.3+
-- All code is **incompatible with XenForo 1.x**
+## How this was made
 
----
-
-## Sources
-
-- [XenForo Official Developer Docs](https://xenforo.com/docs/dev/) (fetched live)
-- [Official XenForo Documentation Source](https://github.com/xenforo-ltd/docs) (local copy in `_docs_src/`)
-- Free add-ons from [xenforo.com/community/resources](https://xenforo.com/community/resources/)
-- The [Let's build an add-on](https://xenforo.com/docs/dev/lets-build-an-add-on/) tutorial (Demo/Portal)
-
----
+- **Reference docs:** organised from the [official developer docs](https://xenforo.com/docs/dev/),
+  the [docs source](https://github.com/xenforo-ltd/docs) and the
+  [Let's build an add-on](https://xenforo.com/docs/dev/lets-build-an-add-on/) tutorial.
+- **Playbooks:** distilled from the build and support history of 36 XenForo
+  2.3 add-ons running on live communities. They describe patterns and causes
+  only. No code from those add-ons, no site names, no credentials and no
+  member data are included.
+- **Verification:** statements about core behaviour were checked against
+  the XenForo 2.3.8 source before publishing.
 
 ## Contributing
 
-Found something wrong or missing? Open an issue or PR.  
-All corrections welcome — accuracy is the whole point.
+Corrections are the most valuable contribution. If something here is
+wrong for your XenForo version, open an issue with the version and the
+core file that shows it. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[MIT](LICENSE). XenForo is a trademark of XenForo Ltd. This project is
+unofficial and not affiliated with XenForo Ltd.
