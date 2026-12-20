@@ -2,8 +2,8 @@
 
 > Drop this file into the root of your XenForo add-on project. Claude Code reads
 > it automatically and uses it as standing context. If you also installed the
-> `xenforo-addon-dev` skill (see the reference repo's README), Claude will pull
-> in the deep per-topic docs on demand.
+> XenForo Skills for AI pack (https://github.com/mariniguy/xenforo-ai-skills),
+> Claude pulls in the deep per-topic docs and field playbooks on demand.
 
 ## What this project is
 
@@ -54,3 +54,32 @@ Install/upgrade/uninstall: Setup.php (schema) + _data/*.xml (master data)
    (XFCP) and a **code event listener**, and register it in `_data/`.
 5. After schema changes, update `Setup.php` with matching install **and**
    uninstall steps (and a versioned upgrade step if the add-on is already released).
+6. Before shipping, follow the release check: bump `version_id`, re-export
+   `_data/`, compile templates, regenerate `hashes.json`, build the zip.
+
+## Field rules (from 36 production add-ons)
+
+- **Every zip gets a higher `version_id`.** Upgrade steps never run for a
+  same-version zip. Install/upgrade steps must be idempotent.
+- **Never tell anyone to uninstall in order to upgrade.** It drops the tables.
+- **Grep the real XenForo 2.3 source** before calling a core method. Don't
+  work from memory.
+- **Prefix methods you add to extended classes** with this add-on's name, so
+  they can't collide with other add-ons extending the same class.
+- **Override `preDispatchController()`, not `preDispatch()`.** Match parent
+  signatures exactly, or the class fails to load.
+- **Code inside core flows** (login, registration, posting, user deletion)
+  must catch its own errors and let core continue.
+- **Template modifications miss on customised themes.** Inject must-load
+  output from PHP.
+- **No secrets** in option defaults, `_data/`, the zip or the README.
+- **Store users as IDs** (`edit_format="username"` with an array type).
+- **Jobs need a cron** (`php cmd.php xf:run-jobs` every minute) on quiet
+  forums.
+- **Report what wasn't tested.**
+
+## Handover format
+
+Zip path, then install route ("upload over the current version, click
+Upgrade"), what changed, what was and wasn't verified, decisions for the
+owner, and any one-time admin steps.
