@@ -70,6 +70,8 @@ cause → confirm → fix table this skill is built on.
 | "Count says 1, list is empty" | Stale cached counter, or orphans of deleted content |
 | "Page is slow" | Error log flooded by templates reading fields or relations that don't exist in 2.3. Per-row permission lookups |
 | "Unable to retrieve provider key" | Provider profile call failing and hidden. Built-in Microsoft uses retired Live endpoints → see `playbooks/10` |
+| "My listener never fires" | Event name doesn't exist (`template_hook`, `service_setup`), hint in the wrong form (`public:thread_view`, not `thread_view`), or the callback class/method is missing: XenForo skips it silently |
+| "Class not found" with a garbled name | Class name in a double-quoted string (`"\XF\..."` makes `\X` an escape). Use single quotes or `::class` |
 | "Icons are blank boxes" | Icon not in the 2.3 sprite (dynamic name). Reference it literally |
 | "Admins lost Reports / Approval queue links" | Those need a moderator record (`is_moderator`) |
 

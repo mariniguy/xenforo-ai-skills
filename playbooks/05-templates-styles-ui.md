@@ -52,9 +52,23 @@ What works:
   past that, go after it.
 - **Move it once.** Only reposition a tab in the install step or in one
   specific upgrade step. After that, the admin's arrangement wins.
-- **Icons:** look at how the live theme draws icons on its other tabs (often
-  a Less rule keyed on the navigation ID) and do the same, so yours inherits
-  the theme's icon weight and colour, including in the phone menu.
+- **Icons:** the navigation editor has no icon field and `xf_navigation` has
+  no icon column. Two ways that work:
+  - Core's `nav_link` macro renders `$nav.icon` when an entry has one, so a
+    `navigation_setup` listener can set it:
+    `$navigationFlat['yourNavId']['icon'] = 'fa-trophy';` (check `isset()`
+    first). The flat list holds references into the tree, so this reaches
+    the rendered tab. Reference the same icon literally in a template too,
+    or it may be missing from 2.3's sprite (below).
+  - Many themes draw tab icons themselves with a Less rule keyed on
+    `data-nav-id`. Look at how the live theme does its other tabs and copy
+    that, so yours matches their weight and colour, including in the phone
+    menu.
+- **Re-imports keep the admin's layout.** When your add-on's navigation is
+  imported again (every upgrade), XenForo never overwrites `display_order`
+  or `enabled` on an existing entry, and an entry the admin edited keeps its
+  parent, type and link. Changing `navigation.xml` will not move an
+  installed tab: do that in a setup step, once.
 
 ## Icons in 2.3
 

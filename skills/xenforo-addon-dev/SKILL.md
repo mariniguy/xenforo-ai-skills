@@ -122,7 +122,10 @@ forum) and **`xenforo-release-check`** (the gate before any zip ships).
 - **Persisted data is two-layer:** PHP `Entity`/`Repository`/`Finder` for runtime,
   plus exported `_data/*.xml` master data (routes, options, permissions, phrases,
   templates, listeners, class extensions) that ships in the add-on.
-- **Never edit `_output/`** by hand and never ship it — it is dev-mode export.
+- **`_output/` is dev-mode output: never ship it.** Template files under
+  `_output/templates/` may be edited directly (dev mode picks up the change
+  when the template renders; `xf-dev:sync-templates` does it in bulk). Don't
+  hand-edit the other `_output/` files.
 - **Build before shipping:** `php cmd.php xf-addon:build-release Vendor/AddOn`.
 - Target **XF 2.3.x**, PHP 7.2+ (8.1+ recommended). If unsure of an exact method
   or column option, look it up in the file above instead of guessing.
@@ -138,7 +141,14 @@ forum) and **`xenforo-release-check`** (the gate before any zip ships).
 - **Prefix every method you add** to an extended class with your add-on name.
   Two add-ons adding the same helper collide fatally or silently.
 - **Override `preDispatchController()`, not `preDispatch()`** (which is public).
-  Match parent signatures exactly.
+  Match parent signatures exactly: never narrow a parameter (`Entity $entity`
+  stays `Entity`, an untyped `$id` stays untyped) and don't add return types
+  the parent lacks.
+- **Class names in single quotes or `::class`.** In double quotes `\X`, `\n`,
+  `\t`, `\e` are escapes: `"\XF\Entity\User"` is not that class.
+- **No template hooks in XenForo 2.** Use template modifications, or
+  `templater_template_post_render` with the hint `public:template_name`
+  (a bare template name never matches).
 - **Never throw inside core flows** (login, registration, posting, user
   deletion). Wrap it, `\XF::logException()`, continue.
 - **Live themes customise templates.** Inject must-load output from PHP, not

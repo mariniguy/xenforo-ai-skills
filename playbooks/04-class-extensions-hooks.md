@@ -38,8 +38,26 @@ the chain runs through all of them.
   protected `preDispatchController()` instead. Entities: `_preSave`,
   `_postSave`, `_postDelete`. Services: their `setup…` / `_validate` /
   `_save` style methods.
+- **Never narrow a parameter type.** Handlers and many core methods take a
+  generic `Entity $entity` or an untyped `$id`; writing
+  `canViewContent(Item $item)` or `getContent(int $id)` is a fatal
+  "must be compatible" error. Keep the parent's type and add a
+  `/** @var Item $entity */` hint inside the method.
+- **Don't add return types the parent doesn't have.** PHP allows it, but the
+  next add-on that extends the same class without one now fails to load.
 - **Verify the signature in the real 2.3 source** before you write the
   override ([02](02-verification-testing.md)).
+
+## Class names in strings: single quotes or `::class`
+
+In a double-quoted PHP string, a backslash can start an escape:
+`"\XF\Entity\User"` turns `\XF` into byte 0x0F, and `\n`, `\t`, `\r`, `\v`,
+`\f`, `\e` and `\0` do the same to namespaces that start with those letters
+(`"\Vendor\news"` contains a newline). The result is a "class not found" with
+a garbled name, or a generated file full of odd bytes. Write class names as
+`'XF\Entity\User'`, `\XF\Entity\User::class`, or the short form `'XF:User'`.
+The same trap applies when a script or shell heredoc *writes* PHP for you:
+check the output file, not the script.
 
 ## Never let side work break core flows
 
@@ -97,7 +115,15 @@ Rules that came out of it:
   moderator menus. Never persist that change.
 - `templater_template_post_render` can append output to a rendered template
   without matching template text. Use it when output must survive any theme
-  ([05](05-templates-styles-ui.md)).
+  ([05](05-templates-styles-ui.md)). XenForo 2 has no template hooks
+  (`<xf:hook>` / `template_hook` were XenForo 1).
+- `templater_global_data` (`$app, array &$data, $reply`) runs once per page,
+  after the visitor's style has been chosen. Use it for a value every
+  template needs, or to adjust something per style, instead of a template
+  modification on `PAGE_CONTAINER`.
+- **Template event hints are `type:template`** (`public:thread_view`, or
+  `public:template:macro` for macros). A bare `thread_view` never matches, so
+  the listener silently never runs.
 
 ## Shared storage: namespace your keys
 
