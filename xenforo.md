@@ -35,7 +35,7 @@
 20. [Widgets & widget positions](#20-widgets--widget-positions)
 21. [Permissions](#21-permissions)
 22. [Options](#22-options)
-23. [Services (setup-and-go)](#23-services)
+23. [Services (setup-and-go)](#23-services-setup-and-go)
 24. [Jobs / deferred tasks](#24-jobs--deferred-tasks)
 25. [Cron entries](#25-cron-entries)
 26. [Admin navigation](#26-admin-navigation)
