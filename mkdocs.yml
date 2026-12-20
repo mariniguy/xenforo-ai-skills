@@ -1,0 +1,69 @@
+# Docs site: https://mariniguy.github.io/xenforo-ai-skills/
+# Build locally:
+#   pip install -r requirements-docs.txt
+#   python scripts/build_site.py && mkdocs build -f mkdocs.gen.yml
+# build_site.py copies the repository's Markdown into site_src/ and writes
+# mkdocs.gen.yml (this file plus the generated nav).
+site_name: XenForo Skills for AI
+site_description: Claude skills that know XenForo 2.3, including what breaks on live forums.
+site_url: https://mariniguy.github.io/xenforo-ai-skills/
+repo_url: https://github.com/mariniguy/xenforo-ai-skills
+repo_name: mariniguy/xenforo-ai-skills
+docs_dir: site_src
+site_dir: site
+
+theme:
+  name: material
+  logo: assets/icon.svg
+  favicon: assets/icon.svg
+  font: false
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - toc.follow
+
+extra_css:
+  - assets/site.css
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+validation:
+  links:
+    not_found: warn
+    unrecognized_links: info
+    anchors: info

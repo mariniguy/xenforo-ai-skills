@@ -18,3 +18,8 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+
+# Docs site build output
+site/
+site_src/
+mkdocs.gen.yml
