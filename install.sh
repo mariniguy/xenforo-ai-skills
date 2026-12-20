@@ -109,6 +109,8 @@ cp -R "$SRC/docs"                          "$DEST/docs"
 cp -R "$SRC/playbooks"                     "$DEST/playbooks"
 cp -R "$SRC/cheatsheets"                   "$DEST/cheatsheets"
 cp -R "$SRC/examples"                      "$DEST/examples"
+mkdir -p "$DEST/scripts"
+cp    "$SRC/scripts/validate_addon.php"    "$DEST/scripts/validate_addon.php"
 
 for skill in "${EXTRA_SKILLS[@]}"; do
   echo "Installing ${skill} -> ${SKILLS_ROOT}/${skill}"

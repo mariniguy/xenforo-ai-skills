@@ -47,6 +47,20 @@ Background reading: `playbooks/01-shipping-versions-upgrades.md` and
 
 ## 2. Static checks, against the real XenForo source
 
+If a XenForo 2.3 install is available locally, run the bundled checker first. It
+covers most of this section using XenForo's own code, and never touches the
+forum's database:
+
+```sh
+php <reference root>/scripts/validate_addon.php /path/to/xenforo src/addons/Vendor/AddOn Vendor/AddOn
+```
+
+It checks `_data` XML against XenForo's importers, phrases, template compilation,
+template modifications (exactly one match, still compiles), PHP lint, class
+loading on top of core (override signatures), listeners, routes and `version_id`.
+Report its output as it is. It doesn't cover the lowest-PHP lint, Less, or
+anything that needs a database: do those below.
+
 - [ ] PHP lint on the lowest supported PHP (7.2 for XF 2.3: no typed
       properties, arrow functions, `match`, named arguments, nullsafe or union
       types).

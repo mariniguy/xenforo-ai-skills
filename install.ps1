@@ -104,6 +104,8 @@ param(
     foreach ($dir in @('docs', 'playbooks', 'cheatsheets', 'examples')) {
       Copy-Item (Join-Path $Src $dir) $Dest -Recurse -Force
     }
+    New-Item -ItemType Directory -Force -Path (Join-Path $Dest 'scripts') | Out-Null
+    Copy-Item (Join-Path $Src 'scripts\validate_addon.php') (Join-Path $Dest 'scripts\validate_addon.php') -Force
 
     foreach ($skill in $ExtraSkills) {
       $SkillDest = Join-Path $SkillsRoot $skill
