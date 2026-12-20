@@ -1,18 +1,25 @@
-<div align="center">
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
+    <img src="assets/banner.svg" width="100%" alt="XenForo Skills for AI: build, debug and ship XenForo 2.3 add-ons with Claude, using facts instead of guesses">
+  </picture>
+</p>
 
-# XenForo Skills for AI
+<p align="center">
+  <a href="https://xenforo.com/docs/dev/"><img src="https://img.shields.io/badge/XenForo-2.3.x-185886" alt="XenForo 2.3.x"></a>
+  <a href="#version-targeting"><img src="https://img.shields.io/badge/PHP-7.2%2B-777bb4" alt="PHP 7.2+"></a>
+  <a href="#install"><img src="https://img.shields.io/badge/Claude_Code-plugin-d97757" alt="Claude Code plugin"></a>
+  <a href="https://github.com/mariniguy/xenforo-ai-skills/releases"><img src="https://img.shields.io/github/v/release/mariniguy/xenforo-ai-skills?color=3f9b4a&label=release" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-lightgrey" alt="MIT license"></a>
+</p>
 
-**Teach Claude (or any coding agent) to build XenForo 2.3 add-ons that install cleanly, upgrade safely and survive real forums.**
-
-[![XenForo 2.3](https://img.shields.io/badge/XenForo-2.3.x-1d4f91)](https://xenforo.com/docs/dev/)
-[![PHP 7.2+](https://img.shields.io/badge/PHP-7.2%2B-777bb4)](#version-targeting)
-[![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-d97757)](#quick-start)
-[![Skills](https://img.shields.io/badge/skills-3-2ea44f)](#the-three-skills)
-[![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
-
-[Quick start](#quick-start) · [Skills](#the-three-skills) · [Playbooks](#playbooks-what-breaks-in-production) · [Reference](#reference-docs) · [Other agents](#other-install-options)
-
-</div>
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#the-three-skills">Skills</a> ·
+  <a href="#playbooks-what-breaks-in-production">Playbooks</a> ·
+  <a href="#reference-docs">Reference</a> ·
+  <a href="#using-it-without-claude-code">Other agents</a>
+</p>
 
 ---
 
@@ -27,28 +34,125 @@ This repository fixes both. It packages a **version-correct XenForo 2.3
 reference** and **field playbooks from 36 production add-ons** as three
 skills that Claude loads only when a task needs them.
 
-## What's inside
+| You ask for | Agents without the skills often | With the skills, Claude |
+|---|---|---|
+| A table for your add-on | Write XF1 code or invent methods | Writes `Setup.php` steps with the 2.3 schema manager, plus the matching upgrade step |
+| A new release | Rebuild the zip with the same version, so upgrade steps never run | Bumps `version_id`, makes the upgrade step safe to re-run, and runs the release check |
+| A change to a core page | Edit the core template, which the next XenForo upgrade overwrites | Uses a template modification and checks that it matches on the styles you run |
+| A fix for a bug report | Guess and patch | Finds the cause first (error log, add-on state, the failing query), then fixes it |
 
-| | |
-|---|---|
-| **3 skills** | `xenforo-addon-dev` (build), `xenforo-debug` (diagnose), `xenforo-release-check` (ship) |
-| **12 playbooks** | What goes wrong in production and what to do instead, from 36 live add-ons and well over a hundred releases |
-| **31 reference docs** | Topic-by-topic deep dives based on the official developer documentation, about 13,000 lines |
-| **`xenforo.md`** | The whole reference in one 4,000-line file, for agents that prefer a single context file |
-| **4 cheatsheets** | PHP API, template tags, entity column types, and a one-page list of field gotchas |
-| **Example add-on** | The complete Demo/Portal tutorial add-on: entity → repository → controller → template → `_data` |
-| **`CLAUDE.md` template** | Drop-in standing context for any XenForo add-on project |
+## Install
 
-## Quick start
+Pick one. Each installs the same three skills.
 
-In Claude Code:
+### Claude Code plugin (recommended)
+
+Inside Claude Code:
 
 ```text
 /plugin marketplace add mariniguy/xenforo-ai-skills
 /plugin install xenforo-skills@xenforo-ai-skills
 ```
 
-Then just ask:
+Or from your terminal:
+
+```sh
+claude plugin marketplace add mariniguy/xenforo-ai-skills
+claude plugin install xenforo-skills@xenforo-ai-skills
+```
+
+To update later: `claude plugin marketplace update xenforo-ai-skills`, then
+`claude plugin update xenforo-skills@xenforo-ai-skills`.
+
+### For a whole team
+
+Commit this as `.claude/settings.json` in your add-on's repository. When a
+teammate opens the project and trusts the folder, Claude Code asks them to
+install the plugin. Nobody has to remember the commands.
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "xenforo-ai-skills": {
+      "source": { "source": "github", "repo": "mariniguy/xenforo-ai-skills" }
+    }
+  },
+  "enabledPlugins": {
+    "xenforo-skills@xenforo-ai-skills": true
+  }
+}
+```
+
+### One line, without the plugin system
+
+Copies the skills into `~/.claude/skills`. You don't need to clone anything, and
+running it again updates them.
+
+macOS, Linux, WSL or Git Bash:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/mariniguy/xenforo-ai-skills/master/install.sh | bash
+```
+
+Windows PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/mariniguy/xenforo-ai-skills/master/install.ps1 | iex
+```
+
+<details>
+<summary>Project-only install, uninstall, pinning a version, running from a clone</summary>
+
+Install into one project (`<project>/.claude/skills`) instead of your user folder:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/mariniguy/xenforo-ai-skills/master/install.sh | bash -s -- --project .
+```
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/mariniguy/xenforo-ai-skills/master/install.ps1))) -Scope Project
+```
+
+Remove the skills:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/mariniguy/xenforo-ai-skills/master/install.sh | bash -s -- --uninstall
+```
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/mariniguy/xenforo-ai-skills/master/install.ps1))) -Uninstall
+```
+
+Pin a release instead of the latest `master`: set `XF_SKILLS_REF=v2.0.0`
+(bash: `curl … | XF_SKILLS_REF=v2.0.0 bash`; PowerShell:
+`$env:XF_SKILLS_REF = 'v2.0.0'` first).
+
+From a clone, the scripts use the files next to them:
+`./install.sh [--project <dir>] [--uninstall]` or
+`.\install.ps1 [-Scope Project] [-ProjectDir <dir>] [-Uninstall]`.
+
+</details>
+
+### Check that it worked
+
+Restart Claude Code and ask *"Which XenForo skills do you have?"* It should
+name `xenforo-addon-dev`, `xenforo-debug` and `xenforo-release-check`.
+
+> **Coming from `xenforo-addon-ai-reference`?** The repository was renamed
+> (GitHub redirects the old URL), and the marketplace and plugin names
+> changed. Swap the old install for the new one:
+>
+> ```text
+> /plugin uninstall xenforo-addon-dev@xenforo-addon-ai-reference
+> /plugin marketplace remove xenforo-addon-ai-reference
+> /plugin marketplace add mariniguy/xenforo-ai-skills
+> /plugin install xenforo-skills@xenforo-ai-skills
+> ```
+
+## Use it
+
+Just ask. Claude picks the right skill and reads the matching docs and
+playbooks before it writes anything.
 
 ```text
 Build a XenForo 2.3 add-on that adds a "Hot today" sidebar widget listing the
@@ -65,20 +169,6 @@ After installing my add-on, deleting a user fails with "Table
 Bump the version and build the release zip.
 ```
 
-Claude picks the right skill, reads the matching docs and playbooks, and
-works from facts instead of guesses.
-
-> **Upgrading from `xenforo-addon-ai-reference`?** The repo was renamed
-> (GitHub redirects the old URL), and the marketplace and plugin names
-> changed. Remove the old one and add the new one:
->
-> ```text
-> /plugin uninstall xenforo-addon-dev@xenforo-addon-ai-reference
-> /plugin marketplace remove xenforo-addon-ai-reference
-> /plugin marketplace add mariniguy/xenforo-ai-skills
-> /plugin install xenforo-skills@xenforo-ai-skills
-> ```
-
 ## The three skills
 
 | Skill | Use it for | Triggers on |
@@ -87,7 +177,7 @@ works from facts instead of guesses.
 | [`xenforo-debug`](skills/xenforo-debug/SKILL.md) | Finding the cause of a problem before touching code | "Oops! We ran into some problems", HTTP 500, error 1146, stuck installs, missing features, alerts not arriving, provider key errors |
 | [`xenforo-release-check`](skills/xenforo-release-check/SKILL.md) | The gate before any zip ships | "make the release zip", "bump the version", Setup.php or `_data` changes |
 
-Each skill indexes **task → file**, so Claude reads one or two focused
+Each skill maps tasks to files, so Claude reads one or two focused
 documents instead of loading 20,000 lines up front.
 
 ## Playbooks: what breaks in production
@@ -162,41 +252,20 @@ Quick lookups: [PHP API](cheatsheets/php-api.md) ·
 [Demo/Portal add-on](examples/demo-portal/) ·
 [XF1 → XF2 patterns](examples/real-addon-patterns.md)
 
-## Other install options
+## Using it without Claude Code
 
-### Install script (copies the skills locally)
-
-```bash
-# macOS / Linux: for your user (~/.claude/skills)
-./install.sh
-# or into one project
-./install.sh --project /path/to/your-xenforo-addon
-```
-
-```powershell
-# Windows PowerShell
-.\install.ps1
-.\install.ps1 -Scope Project -ProjectDir C:\dev\my-xenforo-addon
-```
-
-### Drop-in project context
-
-Copy [`templates/CLAUDE.md`](templates/CLAUDE.md) to the root of your add-on
-project. Claude Code reads it automatically. It carries the mental model,
-the field rules and the handover format. Combine it with the plugin for the
-full reference.
-
-### Other agents (Cursor, Codex, Copilot, Gemini, …)
-
-Everything is plain Markdown. Point your agent at:
+Everything is plain Markdown, so any coding agent (Cursor, Codex, Copilot,
+Gemini and others) can use it. Point your agent at:
 
 - [`skills/xenforo-addon-dev/SKILL.md`](skills/xenforo-addon-dev/SKILL.md) as the index (task → file);
 - [`cheatsheets/field-gotchas.md`](cheatsheets/field-gotchas.md) as always-on rules;
 - [`xenforo.md`](xenforo.md) if you want one file with everything.
 
 For tools with a rules file (`AGENTS.md`, `.cursor/rules`,
-`.github/copilot-instructions.md`), paste the contents of
-`templates/CLAUDE.md` there.
+`.github/copilot-instructions.md`), paste in the contents of
+[`templates/CLAUDE.md`](templates/CLAUDE.md). That file also works as
+standing context for Claude Code: copy it to the root of your add-on
+project.
 
 ## Repository layout
 
@@ -212,7 +281,8 @@ xenforo-ai-skills/
 ├── examples/       Demo/Portal add-on, XF1 → XF2 pattern notes
 ├── templates/      CLAUDE.md for your own add-on projects
 ├── xenforo.md      the whole reference in one file
-├── .claude-plugin/ plugin + marketplace manifests
+├── assets/         banner, icon and social preview artwork
+├── .claude-plugin/ plugin + marketplace manifests, plugin icon
 └── install.sh / install.ps1
 ```
 

@@ -15,6 +15,13 @@ Renamed from `xenforo-addon-ai-reference` to **`xenforo-ai-skills`**.
 - `cheatsheets/field-gotchas.md`: every playbook rule on one page.
 - Field rules and the handover format in `templates/CLAUDE.md`.
 - `LICENSE`, `CONTRIBUTING.md`, this changelog.
+- **One-line installers:** `curl … | bash` and `irm … | iex` work without a
+  clone (they download the repo); both scripts gained `--uninstall` /
+  `-Uninstall` and `XF_SKILLS_REF` to pin a release.
+- A `.claude/settings.json` snippet in the README, so a team gets the
+  plugin offered when they open an add-on project.
+- Artwork: README banner with a dark-mode variant, plugin icon
+  (`.claude-plugin/icon.png`) and a social preview image.
 
 ### Changed
 - Plugin renamed to `xenforo-skills`; marketplace renamed to
