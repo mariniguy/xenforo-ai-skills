@@ -1,6 +1,6 @@
 {
   "name": "xenforo-skills",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "XenForo Skills for AI. Version-correct XenForo 2.3+ add-on knowledge for Claude: a full reference (entities, finders, controllers, templates, services, jobs, handlers, permissions, widgets, Setup.php, REST API), field playbooks from 36 production add-ons, and skills for debugging and release checks.",
   "author": {
     "name": "mariniguy",

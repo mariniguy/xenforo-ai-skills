@@ -1,5 +1,32 @@
 # Changelog
 
+## 2.1.0 (2026-12-20)
+
+### Added
+- **Docs site** at https://mariniguy.github.io/xenforo-ai-skills/ with
+  search, a sidebar and copy buttons, built from this repository by
+  `scripts/build_site.py` and a GitHub Actions workflow.
+- `docs/README.md`: the 31 reference docs, grouped by topic.
+- Issue forms for wrong facts and skill problems; Discussions for questions.
+- README demo: a real Claude Code session replayed as an animated terminal,
+  with the full answer, and an excerpt of a real release check.
+- Section and skill icons; the banner animates the version bump (it stays
+  still for people who turn off motion).
+
+### Changed
+- README rebuilt around one install command, "just ask Claude", three
+  skill cards, five plain-language lessons, a before/after diff, a flow
+  diagram and an FAQ. Everything else is one click away.
+- `xenforo-addon-dev` and `templates/CLAUDE.md` no longer say to copy
+  `examples/demo-portal/`. They now say never to hand-write `_data/*.xml`:
+  create items in the Admin CP with development mode on and export them.
+
+### Fixed
+- `examples/demo-portal/KNOWN-ISSUES.md` lists seven problems in the example
+  that `xenforo-release-check` found and that were confirmed against the
+  XenForo 2.3.8 source. Read its PHP for structure; don't copy its `_data`
+  XML or template.
+
 ## 2.0.0: XenForo Skills for AI (2026-12-20)
 
 Renamed from `xenforo-addon-ai-reference` to **`xenforo-ai-skills`**.
