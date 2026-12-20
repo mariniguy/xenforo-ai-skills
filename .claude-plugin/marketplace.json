@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "XenForo Skills for AI: a XenForo 2.3+ add-on development skill pack for Claude Code and other agents.",
-    "version": "2.1.0"
+    "version": "2.2.0"
   },
   "plugins": [
     {
       "name": "xenforo-skills",
       "source": "./",
       "description": "Three skills for building XenForo 2.3+ add-ons: xenforo-addon-dev (full reference plus field playbooks from 36 production add-ons), xenforo-debug (diagnose broken add-ons and forums) and xenforo-release-check (the gate before a zip ships).",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "category": "development",
       "keywords": [
         "xenforo",

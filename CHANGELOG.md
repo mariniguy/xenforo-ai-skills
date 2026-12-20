@@ -1,5 +1,44 @@
 # Changelog
 
+## 2.2.0 (2026-12-20)
+
+Everything below was checked against the XenForo 2.3.8 source.
+
+### Added
+- `scripts/validate_addon.php`: static checks for an add-on using a local
+  XenForo install's own code (XML shape against the importers, phrases,
+  template compilation, template modifications, class loading on top of core,
+  listeners, routes, `version_id`). `xenforo-release-check` runs it when it can,
+  and the install scripts ship it.
+- Playbook lessons from real add-on work: navigation tab icons (core has no
+  icon field; set `icon` in `navigation_setup` or follow the theme), navigation
+  re-imports never move an installed tab, class names in double-quoted strings
+  become escapes, listeners with a missing callback are skipped silently,
+  template-event hints are `type:template`, never narrow parameter types.
+
+### Changed
+- `examples/demo-portal/` rebuilt as a complete add-on that passes the
+  validator, with a README explaining each file. `KNOWN-ISSUES.md` is gone.
+- `_data` XML reference (`xenforo.md` §42) rewritten from XenForo's exporters.
+
+### Fixed
+- `_data/` is written by `xf-addon:export` (and `build-release`);
+  `xf-dev:export` only refreshes `_output/`. The skills said otherwise.
+- The events table: real event names and arguments (`app_pub_start_begin`/`_end`,
+  `navigation_setup`, `criteria_page`, `templater_setup` and more). The
+  XenForo 1 `<xf:hook>` / `template_hook` section is replaced.
+- Handler samples (attachment, alert, report, approval queue, news feed,
+  search, sitemap, reaction) used invented methods and signatures PHP rejects.
+- 18 class names updated to 2.3 (`MemberController`, `UserAlertRepository`,
+  `CreatorService` ...), including four that never existed.
+- `xf-make:*` argument format, `xf:addon-uninstall`, and there is no command to
+  run one cron entry.
+- Removed template tags and functions that don't exist (`actionbar`,
+  `datetimerow`, `colorinputrow`, `radiorrow`, `array_first`, `bb_code_clean`,
+  `prop()`), and fixed the custom filter callback signature.
+- Editing `_output/templates/` in development mode is fine; only shipping
+  `_output/` is wrong.
+
 ## 2.1.0 (2026-12-20)
 
 ### Added
