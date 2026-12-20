@@ -1,0 +1,46 @@
+name: A skill didn't load or gave bad advice
+description: You asked Claude about XenForo and the skill didn't help the way it should.
+title: "[Skill] "
+labels: ["skill"]
+body:
+  - type: textarea
+    id: prompt
+    attributes:
+      label: What you asked
+      description: Paste your prompt. Remove anything private, such as site names, keys or member data.
+    validations:
+      required: true
+  - type: dropdown
+    id: skill
+    attributes:
+      label: Which skill was involved?
+      options:
+        - xenforo-addon-dev (build)
+        - xenforo-debug (diagnose)
+        - xenforo-release-check (ship)
+        - None loaded, but one should have
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What went wrong
+      description: What Claude did or said, and what you expected instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install it?
+      options:
+        - Claude Code plugin
+        - Team settings (.claude/settings.json)
+        - One-line installer (curl / irm)
+        - From a clone
+        - Another agent (Cursor, Codex, Copilot, ...)
+  - type: input
+    id: version
+    attributes:
+      label: Claude Code version
+      description: Run `claude --version`.

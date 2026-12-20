@@ -1,0 +1,35 @@
+name: Wrong or outdated fact
+description: Something in the docs, playbooks or skills doesn't match what XenForo does.
+title: "[Fact] "
+labels: ["correction"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Corrections are the most useful thing you can send. An agent that trusts a wrong statement here writes wrong code with confidence.
+  - type: input
+    id: xf-version
+    attributes:
+      label: XenForo version
+      placeholder: "2.3.8"
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: Where is the wrong statement?
+      description: Open the file on GitHub, click the line number, and paste the link.
+      placeholder: https://github.com/mariniguy/xenforo-ai-skills/blob/master/docs/11-schema-migrations.md#L70
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What XenForo actually does
+      description: If you can, name the core file and method that shows it (for example src/XF/AddOn/AbstractSetup.php).
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
