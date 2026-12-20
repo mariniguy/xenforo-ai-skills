@@ -311,7 +311,7 @@ php cmd.php xf-addon:install-step Vendor/AddOn 1
 php cmd.php xf-addon:upgrade-step Vendor/AddOn 1000170 1
 
 # Full uninstall (runs your uninstallStep*):
-php cmd.php xf-addon:uninstall Vendor/AddOn
+php cmd.php xf:addon-uninstall Vendor/AddOn
 ```
 
 > Test your **uninstall** path as carefully as install. The most common add-on

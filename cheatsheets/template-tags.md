@@ -81,10 +81,7 @@ $var !== null
     <a href="{{ link('demo/add') }}" class="button button--primary">Add</a>
 </xf:pageaction>
 
-<!-- ACP only: action bar -->
-<xf:actionbar>
-    <a href="{{ link('demo/add') }}" class="button button--primary">Add</a>
-</xf:actionbar>
+<!-- Admin pages use <xf:pageaction> too -->
 ```
 
 ---
@@ -156,25 +153,23 @@ $var !== null
     </xf:checkboxrow>
 
     <!-- Radio buttons -->
-    <xf:radiorrow name="sort" value="{$sort}" label="{{ phrase('sort_by') }}">
+    <xf:radiorow name="sort" value="{$sort}" label="{{ phrase('sort_by') }}">
         <xf:option value="date">{{ phrase('date') }}</xf:option>
         <xf:option value="title">{{ phrase('title') }}</xf:option>
-    </xf:radiorrow>
+    </xf:radiorow>
 
     <!-- On/off toggle -->
     <xf:checkboxrow label="{{ phrase('enabled') }}">
         <xf:option name="enabled" value="1" selected="{$enabled}" />
     </xf:checkboxrow>
 
-    <!-- Datetime picker -->
-    <xf:datetimerow name="event_date" value="{$eventDate}" label="{{ phrase('date') }}" />
+    <!-- Date / date and time pickers -->
+    <xf:dateinputrow name="event_date" value="{$eventDate}" label="{{ phrase('date') }}" />
+    <xf:datetimeinputrow name="event_time" value="{$eventTime}" label="{{ phrase('time') }}" />
 
     <!-- Token input (user autocomplete) -->
     <xf:tokeninputrow name="user_ids" label="{{ phrase('users') }}"
         value="{$userIds}" ac="username" />
-
-    <!-- Color picker -->
-    <xf:colorinputrow name="color" value="{$color}" label="{{ phrase('color') }}" />
 
     <!-- Hidden values -->
     <xf:hiddenval name="addon_id" value="Demo/Portal" />
@@ -209,7 +204,8 @@ $var !== null
 
 <!-- Date display -->
 <xf:date time="{$timestamp}" />          <!-- relative: "3 hours ago" -->
-<xf:datetime time="{$timestamp}" />      <!-- absolute + relative tooltip -->
+<xf:date time="{$timestamp}" data-full-date="true" />   <!-- full date and time -->
+{{ date_time($timestamp) }}              <!-- plain text date and time -->
 ```
 
 ---
@@ -303,15 +299,14 @@ $var !== null
 {{ bb_code($text, 'post') }}
 {{ bb_code($text, 'post', $user) }}
 {{ bb_code($text, 'post', $user, {'attachments': $attachments, 'viewAttachments': true}) }}
-{{ bb_code_clean($text) }}                    <!-- strip to plain text -->
+{{ snippet($text, 200, {'stripBbCode': true}) }}   <!-- plain-text excerpt -->
 
 <!-- Avatars / users (function form) -->
 {{ avatar($user, 's') }}
 {{ avatar($user, 'm', $url) }}
 
 <!-- Style properties -->
-{{ property('propertyName') }}
-{{ prop('propertyName') }}
+{{ property('propertyName') }}             <!-- in LESS: @xf-propertyName -->
 
 <!-- Misc -->
 {{ unique_id('prefix') }}                     <!-- unique HTML ID for this render -->

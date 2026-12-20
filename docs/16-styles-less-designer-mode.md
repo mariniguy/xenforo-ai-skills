@@ -65,7 +65,7 @@ template instead of in PHP).
 
 | Template kind | Extension | Contains |
 |---|---|---|
-| HTML templates | (none) | markup + `{$var}`, `<xf:tag ...>`, `{{ fn(...) }}` |
+| HTML templates | (none) | markup + `{$var}`, `<xf:...>` tags, `{{ function(...) }}` |
 | Style/CSS templates | `.less` or `.css` | styling rules, **no HTML** |
 
 - **Less/CSS templates** reference style properties using the
@@ -160,11 +160,9 @@ written to disk automatically.
 ```sh title="Terminal"
 # Overwrite the filesystem copy from the database (auto-run on enable):
 php cmd.php xf-designer:export [designer_mode_id]
-# (type-specific variant, e.g.) xf-designer:export-templates
 
 # Overwrite the database copy from the filesystem:
 php cmd.php xf-designer:import [designer_mode_id]
-# (type-specific variant, e.g.) xf-designer:import-templates
 
 # Import only templates whose metadata changed, recompiling + bumping versions:
 php cmd.php xf-designer:sync-templates [designer_mode_id]

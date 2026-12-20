@@ -356,7 +356,7 @@ Install:    Setup.php (schema) + _data/*.xml (master data, exported, never hand-
 
 ```sh
 php cmd.php xf-addon:create
-php cmd.php xf-dev:export --addon Vendor/AddOn
+php cmd.php xf-addon:export Vendor/AddOn         # database → _data/*.xml
 php cmd.php xf-addon:build-release Vendor/AddOn   # → _releases/Vendor-AddOn-x.y.z.zip
 php cmd.php xf:run-jobs                           # run queued jobs (cron this every minute)
 ```

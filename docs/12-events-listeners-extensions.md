@@ -20,15 +20,15 @@ can each extend the same core class safely.
 
 ### The pattern
 
-To extend `XF\Pub\Controller\Forum`, create a class that extends the magic
-`XFCP_Forum` proxy (not the real class):
+To extend `XF\Pub\Controller\ForumController`, create a class that extends the magic
+`XFCP_ForumController` proxy (not the real class):
 
-```php title="src/addons/Vendor/AddOn/XF/Pub/Controller/Forum.php"
+```php title="src/addons/Vendor/AddOn/XF/Pub/Controller/ForumController.php"
 <?php
 
 namespace Vendor\AddOn\XF\Pub\Controller;
 
-class Forum extends XFCP_Forum
+class ForumController extends XFCP_ForumController
 {
     public function actionIndex(\XF\Mvc\ParameterBag $params)
     {
@@ -46,7 +46,7 @@ class Forum extends XFCP_Forum
 
 Key rules:
 
-- The class name mirrors the path: `Vendor\AddOn\XF\Pub\Controller\Forum`.
+- The class name mirrors the path: `Vendor\AddOn\XF\Pub\Controller\ForumController`.
   Convention is to mirror the core path under an `XF/` directory in your add-on.
 - Extend `XFCP_<ShortName>` — a proxy that doesn't physically exist; XenForo
   generates it at runtime. Your IDE learns the real parent from
@@ -64,9 +64,7 @@ Add it in **Admin CP → Development → Class extensions → Add class extensio
 ```xml title="_data/class_extensions.xml"
 <?xml version="1.0" encoding="UTF-8"?>
 <class_extensions>
-    <extension from_class="XF\Pub\Controller\Forum"
-               to_class="Vendor\AddOn\XF\Pub\Controller\Forum"
-               addon_id="Vendor/AddOn" />
+    <extension from_class="XF\Pub\Controller\ForumController" to_class="Vendor\AddOn\XF\Pub\Controller\ForumController" execute_order="10" active="1"/>
 </class_extensions>
 ```
 
@@ -158,12 +156,7 @@ your code doesn't run for every entity in the system:
 ```xml title="_data/code_event_listeners.xml"
 <?xml version="1.0" encoding="UTF-8"?>
 <code_event_listeners>
-    <listener event_id="entity_post_save"
-              callback_class="Vendor\AddOn\Listener"
-              callback_method="threadPostSave"
-              active="1"
-              hint="XF\Entity\Thread"
-              addon_id="Vendor/AddOn" />
+    <listener event_id="entity_post_save" execute_order="10" callback_class="Vendor\AddOn\Listener" callback_method="threadPostSave" active="1" hint="XF\Entity\Thread" description="Update the item count when a thread is saved"/>
 </code_event_listeners>
 ```
 
@@ -177,28 +170,38 @@ your code doesn't run for every entity in the system:
 | Event ID | Fires when… | Callback arguments (confident) |
 |---|---|---|
 | `app_setup` | container is ready, before dispatch (any app) | `(\XF\App $app)` |
-| `app_pub_start` | a **public** request starts | `(\XF\Pub\App $app)` |
-| `app_admin_start` | an **admin** request starts | `(\XF\Admin\App $app)` |
-| `app_api_start` | an **API** request starts | `(\XF\Api\App $app)` |
-| `entity_structure` | an entity's structure is built | `(Manager $em, Structure &$structure)` |
-| `entity_pre_save` | before an entity saves | `(Entity $entity)` |
-| `entity_post_save` | after an entity saves | `(Entity $entity)` |
-| `entity_pre_delete` | before an entity deletes | `(Entity $entity)` |
-| `entity_post_delete` | after an entity deletes | `(Entity $entity)` |
-| `controller_pre_dispatch` | before a controller action runs | `(\XF\Mvc\Controller $c, $action, \XF\Mvc\ParameterBag $params)` |
-| `controller_post_dispatch` | after a controller action runs | `(\XF\Mvc\Controller $c, $action, \XF\Mvc\ParameterBag $params, \XF\Mvc\Reply\AbstractReply &$reply)` |
-| `criteria_user` | a custom user-criterion is evaluated | `($rule, array $data, \XF\Entity\User $user, &$returnValue)` |
-| `criteria_page` | a custom page-criterion is evaluated | `($rule, array $data, &$returnValue)` |
-| `navigation_setup` | the nav tree is built | `(\XF\Pub\Navigation\NavigationManager $manager)` |
-| `templater_setup` | the templater is created | `(\XF\Template\Templater $templater)` |
-| `template_hook` | a `<xf:hook>` renders | see "Injecting into templates" below |
+| `app_pub_start_begin` / `app_pub_start_end` | a **public** request starts | `(\XF\Pub\App $app)` |
+| `app_admin_start_begin` / `app_admin_start_end` | an **admin** request starts | `(\XF\Admin\App $app)` |
+| `app_api_start_begin` / `app_api_start_end` | an **API** request starts | `(\XF\Api\App $app)` |
+| `entity_structure` | an entity's structure is built | `(\XF\Mvc\Entity\Manager $em, \XF\Mvc\Entity\Structure &$structure)` |
+| `entity_pre_save` | before an entity saves | `(\XF\Mvc\Entity\Entity $entity)` |
+| `entity_post_save` | after an entity saves | `(\XF\Mvc\Entity\Entity $entity)` |
+| `entity_pre_delete` | before an entity deletes | `(\XF\Mvc\Entity\Entity $entity)` |
+| `entity_post_delete` | after an entity deletes | `(\XF\Mvc\Entity\Entity $entity)` |
+| `controller_pre_dispatch` | before a controller action runs | `(\XF\Mvc\Controller $controller, $action, \XF\Mvc\ParameterBag $params)` |
+| `controller_post_dispatch` | after a controller action runs | `(\XF\Mvc\Controller $controller, $action, \XF\Mvc\ParameterBag $params, \XF\Mvc\Reply\AbstractReply &$reply)` |
+| `criteria_user` | a custom user criterion is checked | `($rule, array $data, \XF\Entity\User $user, &$returnValue)` |
+| `criteria_page` | a custom page criterion is checked | `($rule, array $data, \XF\Entity\User $user, array $pageState, &$returnValue)` |
+| `navigation_setup` | the public nav has been built | `(\XF\Pub\App $app, array &$navigationFlat, array &$navigationTree)` |
+| `templater_setup` | the templater is created | `(\XF\Container $container, \XF\Template\Templater &$templater)` |
+| `templater_global_data` | global template params are built (after the visitor's style is set) | `(\XF\App $app, array &$data, $reply)` |
+| `templater_template_pre_render` | a template is about to render | `(\XF\Template\Templater $templater, &$type, &$template, array &$params)`, hint `public:template_name` |
+| `templater_template_post_render` | a template has rendered | `(\XF\Template\Templater $templater, $type, $template, &$output)`, hint `public:template_name` |
+| `templater_macro_pre_render` | a macro is about to render | `(\XF\Template\Templater $templater, &$type, &$template, &$name, array &$arguments, array &$globalVars)`, hint `public:template:macro` |
+| `visitor_setup` | the visitor is loaded | `(\XF\Entity\User &$visitor)` |
 
-Other events you'll meet: `templater_template_pre_render` /
-`templater_template_post_render`, `templater_macro_pre_render` /
-`templater_macro_post_render`, `str_formatter_setup`, `bb_code_render_*`,
-`visitor_setup`, `dispatcher_match`, `job_run`, `search_*`, and the `load_class*`
-family (legacy dynamic class extension — prefer Part 1 unless you must decide the
-extending class at runtime).
+These arguments come from the `fire()` calls in XenForo 2.3. The hint for template
+events is `type:template` (for example `public:thread_view`), not the bare name.
+The ACP "Add code event listener" page shows each event's arguments too.
+
+Other events you'll meet: `app_complete`, `app_pub_complete`, `home_page_url`,
+`dispatcher_pre_dispatch` / `dispatcher_match` / `dispatcher_post_dispatch`,
+`bb_code_renderer`, `bb_code_rules`, `string_formatter_setup`, `templater_macro_post_render`,
+`templater_extension_pre_render`, `criteria_template_data`, `import_importer_classes`,
+and the `load_class*` family (legacy dynamic class extension — prefer Part 1 unless
+you must decide the extending class at runtime). There is no `job_run`,
+`service_setup`, `template_hook` or `search_*` event; listeners for a name that
+doesn't exist simply never run.
 
 ---
 
@@ -257,26 +260,28 @@ regex) against a template, scoped to your add-on, exported to
 `_data/template_modifications.xml`. Robust and visible to admins. Use this for
 "insert my block into the thread view" type changes.
 
-### `<xf:hook>` + `template_hook` event (programmatic)
+### `templater_template_post_render` (programmatic)
 
-Core templates expose named hook points: `<xf:hook name="thread_view_above" />`.
-You can inject content at that point with a `template_hook` listener.
+XenForo 2 has **no template hooks**: there is no `<xf:hook>` tag and no
+`template_hook` event (those were XenForo 1). When a template modification can't
+express the change, post-process the rendered HTML instead:
 
 ```php
-// Exact argument order is shown by the ACP code-event page for `template_hook`.
-// Commonly: ($templateName/$hookName, &$content, array $params, Templater $templater)
-public static function templateHook($hookName, &$content, array $params, \XF\Template\Templater $templater): void
+public static function templatePostRender(\XF\Template\Templater $templater, $type, $template, &$output)
 {
-    if ($hookName === 'thread_view_above')
-    {
-        $content .= $templater->renderTemplate('public:vendor_addon_thread_banner', $params);
-    }
+    // hint: public:thread_view, so this only runs for that template
+    $output = str_replace(
+        '<!--vendor_addon_marker-->',
+        $templater->renderTemplate('public:vendor_addon_thread_banner'),
+        $output
+    );
 }
 ```
 
-> Confirm the precise `template_hook` signature from the ACP stub before relying
-> on it. For most "insert a block" needs, **template modifications** are simpler
-> and version-proof.
+Pair it with a template modification that only inserts the marker, or match markup
+that is stable across versions. For extra *data* rather than markup, use
+`templater_template_pre_render` to add to `$params`, or `templater_global_data` to
+make a value available in every template.
 
 ---
 
@@ -296,7 +301,7 @@ chain. Raise your order only when you must run after another add-on.
   **`entity_structure`** (+ class extension for the getter body).
 - Run code at a lifecycle moment (request start, after save, nav build) →
   **code event listener**.
-- Insert markup into a core template → **template modification** (or `<xf:hook>`).
+- Insert markup into a core template → **template modification** (or `templater_template_post_render` when a find/replace can't do it).
 
 ---
 
@@ -307,8 +312,9 @@ chain. Raise your order only when you must run after another add-on.
   *every* save on the board — a real performance and correctness hazard.
 - **XFCP classes are generated.** If your IDE complains about `XFCP_Foo`, export
   dev output (`xf-dev:export`) so `extension_hint.php` regenerates.
-- **Re-export after ACP changes.** Adding the extension/listener in the ACP only
-  persists to `_data/` when you run `xf-dev:export` (see `docs/14`).
+- **Re-export after ACP changes.** Adding the extension/listener in the ACP writes
+  `_output/` in dev mode, but it only reaches `_data/` when you run
+  `xf-addon:export` or `xf-addon:build-release` (see `docs/14`).
 - **`load_class*` events are legacy.** Use Part 1 class extensions unless you must
   pick the extending class dynamically at runtime.
 

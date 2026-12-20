@@ -179,12 +179,12 @@ return $this->redirect($this->buildLink('demo-portal/items', $item));
 ## Extending Core Services
 
 ```php
-// src/addons/Demo/Portal/XF/Service/Thread/Creator.php
+// src/addons/Demo/Portal/XF/Service/Thread/CreatorService.php
 <?php
 
 namespace Demo\Portal\XF\Service\Thread;
 
-class Creator extends XFCP_Creator
+class CreatorService extends XFCP_CreatorService
 {
     protected $featureThread = null;
 
@@ -391,18 +391,19 @@ class Cleanup
 
     public static function rebuildTrophies(): void
     {
-        /** @var \XF\Repository\Trophy $trophyRepo */
+        /** @var \XF\Repository\TrophyRepository $trophyRepo */
         $trophyRepo = \XF::repository('XF:Trophy');
         $trophyRepo->updateTrophiesForAllUsers();
     }
 }
 ```
 
-### Triggering from CLI
+### Running one by hand
 
-```bash
-php cmd.php xf:run-cron demoPortalCleanup
-```
+There is no CLI command for a single cron entry. Use **Admin CP → Tools → Cron
+entries → Run** (the play button next to the entry), or call the method directly
+from a test script. `php cmd.php xf:run-jobs` runs whatever is queued, which
+includes cron entries that are due.
 
 ---
 

@@ -7,7 +7,8 @@ per recipe.
 
 > Convention reminders: short class names use a colon (`Vendor\AddOn:Item`),
 > templates are referenced as `public:template_name` / `admin:template_name`, and
-> any ACP-created data must be exported with `xf-dev:export` (see `docs/14`).
+> ACP-created data reaches `_data/` only through `xf-addon:export` or
+> `xf-addon:build-release` (see `docs/14`).
 
 ---
 
@@ -123,7 +124,7 @@ templates). Full pattern: `docs/12` (entity_structure) + `docs/11` (schema).
 **Goal:** notify a user that their item was featured.
 
 ```php
-/** @var \XF\Repository\UserAlert $alertRepo */
+/** @var \XF\Repository\UserAlertRepository $alertRepo */
 $alertRepo = \XF::repository('XF:UserAlert');
 
 $alertRepo->alert(

@@ -445,7 +445,7 @@ protected function preDispatch($action, ParameterBag $params)
 When extending an existing controller action, always call the parent and check the reply type:
 
 ```php
-// src/addons/Demo/XF/Pub/Controller/Member.php
+// src/addons/Demo/XF/Pub/Controller/MemberController.php
 public function actionIndex()
 {
     $reply = parent::actionIndex();

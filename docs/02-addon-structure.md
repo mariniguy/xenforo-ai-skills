@@ -382,30 +382,23 @@ php cmd.php xf-addon:uninstall-step [addon_id] [step_number]
 # Import _output files into database
 php cmd.php xf-dev:import --addon [addon_id]
 
-# Export database data to _output files
+# Write the database's development data to _output/ (not _data/)
 php cmd.php xf-dev:export --addon [addon_id]
 ```
 
 ### xf-make:* Commands
 
 ```bash
-# Generate boilerplate for a new entity
-php cmd.php xf-make:entity [addon_id] [entity_short_name]
+# Names are "AddOnId:Name", or "Name" with --addon (XenForo 2.3+)
+php cmd.php xf-make:entity Vendor/AddOn:Item --table=xf_vendor_addon_item --all   # + Finder, Repository
+php cmd.php xf-make:controller Vendor/AddOn:Item --type=pub    # pub, admin or api
+php cmd.php xf-make:service Vendor/AddOn:Item/Creator
+php cmd.php xf-make:repository Vendor/AddOn:Item
+php cmd.php xf-make:finder Vendor/AddOn:Item
+php cmd.php xf-make:extension Vendor/AddOn:XF/Entity/Thread    # class extension
 
-# Generate boilerplate for a new controller
-php cmd.php xf-make:controller [addon_id] [controller_name]
-
-# Generate boilerplate for a new service
-php cmd.php xf-make:service [addon_id] [service_name]
-
-# Generate boilerplate for a new repository
-php cmd.php xf-make:repository [addon_id] [repo_name]
-
-# Generate boilerplate for a new finder
-php cmd.php xf-make:finder [addon_id] [finder_name]
-
-# Publish core stubs for customization
-php cmd.php xf-make:stub-publish entity --addon [addon_id]
+# Copy core stubs into _stubs/ to customise what the commands generate
+php cmd.php xf-make:stub-publish entity --addon=Vendor/AddOn
 ```
 
 ### General xf:* Commands
@@ -515,12 +508,12 @@ XenForo uses short class names with context-sensitive resolution:
 XenForo uses the "XenForo Class Proxy" (XFCP) system to allow multiple add-ons to extend the same class:
 
 ```php
-// src/addons/Demo/XF/Pub/Controller/Member.php
+// src/addons/Demo/XF/Pub/Controller/MemberController.php
 <?php
 
 namespace Demo\XF\Pub\Controller;
 
-class Member extends XFCP_Member
+class MemberController extends XFCP_MemberController
 {
     public function actionIndex()
     {
@@ -536,10 +529,10 @@ class Member extends XFCP_Member
 ```
 
 Register it via Admin CP > Development > Class Extensions:
-- Base class: `XF\Pub\Controller\Member`
-- Extension class: `Demo\XF\Pub\Controller\Member`
+- Base class: `XF\Pub\Controller\MemberController`
+- Extension class: `Demo\XF\Pub\Controller\MemberController`
 
 The convention for extended class paths mirrors the original class path under `XF/`:
-- Extending `XF\Pub\Controller\Member` → place at `src/addons/Demo/XF/Pub/Controller/Member.php`
+- Extending `XF\Pub\Controller\MemberController` → place at `src/addons/Demo/XF/Pub/Controller/MemberController.php`
 - Extending `XF\Entity\Thread` → place at `src/addons/Demo/XF/Entity/Thread.php`
-- Extending `XF\Service\Thread\Creator` → place at `src/addons/Demo/XF/Service/Thread/Creator.php`
+- Extending `XF\Service\Thread\CreatorService` → place at `src/addons/Demo/XF/Service/Thread/CreatorService.php`

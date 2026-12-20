@@ -52,12 +52,17 @@ Example row:
 | Polls | `poll_handler_class` | `XF\Poll\AbstractHandler` |
 | Reactions | `reaction_handler_class` | `XF\Reaction\AbstractHandler` |
 | Reports | `report_handler_class` | `XF\Report\AbstractHandler` |
+| Search | `search_handler_class` | `XF\Search\Data\AbstractData` |
+| Spam cleaner | `spam_handler_class` | `XF\Spam\Cleaner\AbstractHandler` |
 | Sitemap | `sitemap_handler_class` | `XF\Sitemap\AbstractHandler` |
 | Stats | `stats_handler_class` | `XF\Stats\AbstractHandler` |
 | Tags | `tag_handler_class` | `XF\Tag\AbstractHandler` |
 | Trending content | `trending_content_handler_class` | `XF\TrendingContent\AbstractHandler` |
 | Warnings | `warning_handler_class` | `XF\Warning\AbstractHandler` |
 | Webhook events | `webhook_handler_class` | `XF\Webhook\Event\AbstractHandler` |
+
+Non-handler fields most content types also need: `entity` (the entity short name,
+used by `getContent()` everywhere), `phrase` and `phrase_plural` (the type's name).
 
 ---
 
@@ -102,78 +107,121 @@ $handler = new $handlerClass('demo_item');
 
 ---
 
+## Signatures: copy them from the core base class
+
+Every handler below extends a core `AbstractHandler` whose methods have **untyped
+parameters and no return types**. Keep the parent's signature exactly:
+
+- Narrowing a parameter (`getContent(int $id)` where the parent has `getContent($id)`,
+  or `canViewContent(Item $item)` where the parent has `Entity $entity`) is a PHP
+  fatal error: "Declaration ... must be compatible with ...".
+- Adding a return type to a method the parent leaves untyped is legal PHP, but it
+  breaks any other add-on that extends your handler without one. Leave them off.
+- Most handlers already load content for you: `getContent($id)` finds your entity
+  through the content type's `entity` field, using `getEntityWith()` for relations.
+  You rarely override it.
+
+Your content type therefore needs an `entity` field (for example `Demo\Addon:Item`)
+next to its handler fields, and usually `phrase` / `phrase_plural` for its name.
+
+---
+
 ## Writing an Attachment Handler
+
+Attachments are tied to a **container** (your item) through a **context** array that
+travels with the upload form. Before the item exists, the context says where the
+upload belongs (for example a category); afterwards it holds the item ID.
 
 ```php
 <?php
 
 namespace Demo\Addon\Attachment;
 
+use XF\Attachment\AbstractHandler;
 use XF\Entity\Attachment;
-use XF\Http\Request;
+use XF\Mvc\Entity\Entity;
+use XF\Repository\AttachmentRepository;
 
-class ItemHandler extends \XF\Attachment\AbstractHandler
+class ItemHandler extends AbstractHandler
 {
-    // Return the entity or null if not found/not viewable
-    public function getContext(?Attachment $attachment, array $extraContext = []): mixed
+    public function getContainerWith()
     {
-        if (isset($extraContext['item_id'])) {
-            $item = \XF::em()->find('Demo\Addon:Item', $extraContext['item_id']);
-            if ($item && $item->canView()) {
-                return $item;
-            }
+        return ['Category'];
+    }
+
+    // May the visitor see an attachment on this item?
+    public function canView(Attachment $attachment, Entity $container, &$error = null)
+    {
+        /** @var \Demo\Addon\Entity\Item $container */
+        return $container->canView($error);
+    }
+
+    // May the visitor upload to / remove attachments from this context?
+    public function canManageAttachments(array $context, &$error = null)
+    {
+        $em = \XF::em();
+
+        if (!empty($context['item_id']))
+        {
+            $item = $em->find('Demo\Addon:Item', (int) $context['item_id']);
+            return $item && $item->canEdit($error);
         }
-        return null;
+
+        if (!empty($context['category_id']))
+        {
+            $category = $em->find('Demo\Addon:Category', (int) $context['category_id']);
+            return $category && $category->canAddItem($error);
+        }
+
+        return false;
     }
 
-    // Can the current user view attachments on this content?
-    public function canView(Attachment $attachment, $context, &$error = null): bool
+    public function onAttachmentDelete(Attachment $attachment, ?Entity $container = null)
     {
-        /** @var \Demo\Addon\Entity\Item $context */
-        return $context->canView($error);
-    }
-
-    // Can the current user manage (delete) attachments on this content?
-    public function canManageAttachments($context, &$error = null): bool
-    {
-        /** @var \Demo\Addon\Entity\Item $context */
-        return $context->canEdit($error);
-    }
-
-    // Where to redirect after uploading
-    public function getUploadUrl(array $extraContext = []): string
-    {
-        return \XF::app()->router()->buildLink('demo-items/attachments/upload', null, $extraContext);
-    }
-
-    // Called when attachment is deleted
-    public function onAttachmentDelete(Attachment $attachment, $context): void
-    {
-        if ($context instanceof \Demo\Addon\Entity\Item) {
-            $context->fastUpdate('attach_count', max(0, $context->attach_count - 1));
+        if ($container)
+        {
+            $container->attach_count = max(0, $container->attach_count - 1);
+            $container->save();
         }
     }
 
-    // Get attachment constraints (size, count, extensions)
-    public function getConstraints(array $extraContext = []): array
+    // Size, count, extension and dimension limits: start from the board defaults
+    public function getConstraints(array $context)
     {
-        $options = \XF::options();
-        return [
-            'extensions' => '',  // empty = all allowed
-            'size'       => $options->attachmentMaxFileSize * 1024,
-            'count'      => $options->attachmentMaxPerMessage,
-            'width'      => 0,
-            'height'     => 0,
-        ];
+        return \XF::repository(AttachmentRepository::class)->getDefaultAttachmentConstraints();
     }
 
-    // Return the content type
-    public function getContentType(): string
+    public function getContainerIdFromContext(array $context)
     {
-        return 'demo_item';
+        return isset($context['item_id']) ? (int) $context['item_id'] : null;
+    }
+
+    // Build the context for an upload form: from the item when editing,
+    // from the category when creating
+    public function getContext(?Entity $entity = null, array $extraContext = [])
+    {
+        if ($entity instanceof \Demo\Addon\Entity\Item)
+        {
+            $extraContext['item_id'] = $entity->item_id;
+        }
+        else if ($entity instanceof \Demo\Addon\Entity\Category)
+        {
+            $extraContext['category_id'] = $entity->category_id;
+        }
+        else
+        {
+            throw new \InvalidArgumentException('Entity must be an item or a category');
+        }
+
+        return $extraContext;
     }
 }
 ```
+
+Uploads made before the item exists are stored against a temporary hash; when the
+item is saved, associate them (the `XF:Attachment` editor service does this from the
+`attachment_hash` input). `getContainerLink()` and `getContainerTitle()` have working
+defaults if your entity implements `getContentUrl()` / `getContentTitle()`.
 
 ---
 
@@ -184,63 +232,72 @@ class ItemHandler extends \XF\Attachment\AbstractHandler
 
 namespace Demo\Addon\Alert;
 
-class ItemHandler extends \XF\Alert\AbstractHandler
+use XF\Alert\AbstractHandler;
+use XF\Mvc\Entity\Entity;
+
+class ItemHandler extends AbstractHandler
 {
-    // Return the content entity for a given ID
-    public function getContent(int $contentId): mixed
+    public function getEntityWith()
     {
-        return \XF::em()->find('Demo\Addon:Item', $contentId);
+        return ['Category'];
     }
 
-    // Given multiple alert records, batch-load the content entities
-    public function getContents(array $contentIds): array
+    public function canViewContent(Entity $entity, &$error = null)
     {
-        return \XF::em()->findByIds('Demo\Addon:Item', $contentIds);
+        /** @var \Demo\Addon\Entity\Item $entity */
+        return $entity->canView($error);
     }
 
-    // Can the current user view this content?
-    public function canViewContent($content, &$error = null): bool
+    // Actions a member can switch off under Preferences → Alerts.
+    // Each needs the phrase alert_opt_out.demo_item_{action}.
+    public function getOptOutActions()
     {
-        return ($content instanceof \Demo\Addon\Entity\Item) && $content->canView($error);
-    }
-
-    // Return the alert template name
-    public function getTemplateName(string $action): string
-    {
-        return 'demo_addon_alert_item_' . $action;
+        return ['reply'];
     }
 }
 ```
 
-Alert templates receive: `$alert`, `$alertAction`, `$content`
+The text of an alert is the public template `alert_{content_type}_{action}`, here
+`alert_demo_item_reply`. It is a plain template (not a macro) and receives `$alert`,
+`$user`, `$extra` (the alert's extra data) and `$content`. Follow the core pattern:
+the link's attributes go in as one parameter and the phrase holds the markup, for
+example `{name} replied to your item <a {itemParams}>{title}</a>.`
 
 ```html
-<!-- Template: demo_addon_alert_item_reply -->
-<xf:macro id="demo_addon_alert_item_reply" arg-alert="!" arg-content="!">
-    <xf:username user="{$alert.User}" /> replied to your item
-    <a href="{{ link('demo-items', $content) }}">{$content.title}</a>.
-</xf:macro>
+{{ phrase('demo_addon_x_replied_to_your_item_y', {
+    'name': username_link($user, false, {'defaultname': $alert.username}),
+    'itemParams': 'href="' . link('demo-items', $content) . '" class="fauxBlockLink-blockLink"',
+    'title': $content.title
+}) }}
 ```
 
-Sending alerts:
+A push notification uses `push_{content_type}_{action}` and must be plain text.
+
+Sending an alert:
 
 ```php
-/** @var \XF\Repository\Alert $alertRepo */
-$alertRepo = \XF::repository('XF:Alert');
+/** @var \XF\Repository\UserAlertRepository $alertRepo */
+$alertRepo = \XF::repository('XF:UserAlert');
 
-$alertRepo->alert(
-    $item->User,           // recipient User entity
-    \XF::visitor(),        // sender User entity
-    'demo_item',           // content type
-    $item->item_id,        // content ID
-    'reply',               // action
-    []                     // extra data
+$alertRepo->alertFromUser(
+    $item->User,       // receiver (User entity)
+    \XF::visitor(),    // sender (User entity or null)
+    'demo_item',       // content type
+    $item->item_id,    // content ID
+    'reply',           // action
+    []                 // extra data, available to the template as $extra
 );
 ```
+
+`alertFromUser()` respects the receiver's opt-outs and ignore list. The lower-level
+`alert($receiver, $senderId, $senderName, ...)` takes the sender as an ID and name.
 
 ---
 
 ## Writing a Report Handler
+
+The report keeps its own copy of what moderators need, in `content_info`, because
+the item may be edited or deleted after it was reported.
 
 ```php
 <?php
@@ -248,93 +305,100 @@ $alertRepo->alert(
 namespace Demo\Addon\Report;
 
 use XF\Entity\Report;
+use XF\Mvc\Entity\Entity;
+use XF\Report\AbstractHandler;
 
-class ItemHandler extends \XF\Report\AbstractHandler
+class ItemHandler extends AbstractHandler
 {
-    // Build the report entity from the submitted form
-    public function setupReportEntityFromContent(Report $report, $content): void
+    protected function canViewContent(Report $report)
+    {
+        return \XF::visitor()->hasPermission('demoItem', 'view');
+    }
+
+    protected function canActionContent(Report $report)
+    {
+        return \XF::visitor()->hasPermission('demoItem', 'editAny');
+    }
+
+    public function setupReportEntityContent(Report $report, Entity $content)
     {
         /** @var \Demo\Addon\Entity\Item $content */
         $report->content_user_id = $content->user_id;
         $report->content_info = [
-            'title'   => $content->title,
             'item_id' => $content->item_id,
+            'title' => $content->title,
+            'message' => $content->description,
+            'user_id' => $content->user_id,
+            'username' => $content->username,
         ];
     }
 
-    // Get the content entity
-    public function getContent(int $contentId): mixed
+    public function getContentTitle(Report $report)
     {
-        return \XF::em()->find('Demo\Addon:Item', $contentId);
+        return \XF::phrase('demo_addon_item_x', ['title' => $report->content_info['title']]);
     }
 
-    // Can the current user report this content?
-    public function canReport($content, &$error = null): bool
+    public function getContentMessage(Report $report)
     {
-        return \XF::visitor()->user_id > 0 && $content->canView();
+        return $report->content_info['message'];
     }
 
-    // Can the current user view this report?
-    public function canView(Report $report, &$error = null): bool
+    public function getContentLink(Report $report)
     {
-        return \XF::visitor()->hasPermission('general', 'viewReports');
-    }
-
-    // Return the template for the report list
-    public function getReportListTemplate(): string
-    {
-        return 'demo_addon_report_item';
+        return \XF::app()->router('public')->buildLink('canonical:demo-items', $report->content_info);
     }
 }
 ```
 
+Whether a member may report an item is decided by the entity (`canReport()`), checked
+in your controller before calling the `XF:Report` controller plugin. The report centre
+renders the content with the public template `report_content_{content_type}`.
+
 ---
 
 ## Writing an Approval Queue Handler
+
+Moderators pick an action per item; the queue calls `action{Action}()` on your
+handler with the entity. The default choices are "do nothing", approve and delete.
 
 ```php
 <?php
 
 namespace Demo\Addon\ApprovalQueue;
 
-use XF\Entity\ApprovalQueue;
+use XF\ApprovalQueue\AbstractHandler;
+use XF\Mvc\Entity\Entity;
 
-class ItemHandler extends \XF\ApprovalQueue\AbstractHandler
+class ItemHandler extends AbstractHandler
 {
-    // Get the content entity to display in approval queue
-    public function getContent(int $contentId): mixed
-    {
-        return \XF::em()->find('Demo\Addon:Item', $contentId);
-    }
-
-    // Can current user action items in approval queue?
-    public function canActionItems(&$error = null): bool
-    {
-        return \XF::visitor()->hasPermission('demo', 'approveItems');
-    }
-
-    // Approve the content
-    public function actionApprove($content, ApprovalQueue $approval): void
+    protected function canActionContent(Entity $content, &$error = null)
     {
         /** @var \Demo\Addon\Entity\Item $content */
-        $content->item_state = 'visible';
-        $content->save();
+        return $content->canApproveUnapprove($error);
     }
 
-    // Delete the content
-    public function actionDelete($content, ApprovalQueue $approval): void
+    public function actionApprove(\Demo\Addon\Entity\Item $item)
     {
-        /** @var \Demo\Addon\Entity\Item $content */
-        $content->delete();
+        $this->quickUpdate($item, 'item_state', 'visible');
     }
 
-    // Return the template for the queue item
-    public function getApprovalQueueTemplate(): string
+    public function actionDelete(\Demo\Addon\Entity\Item $item)
     {
-        return 'demo_addon_approval_item';
+        $this->quickUpdate($item, 'item_state', 'deleted');
+    }
+
+    public function getEntityWith()
+    {
+        return ['Category', 'User'];
     }
 }
 ```
+
+The queue renders each item with the public template `approval_item_{content_type}`.
+A row in `xf_approval_queue` is not added for you: when the item is saved as
+`moderated`, create one (core entities use an `ApprovalQueue` relation and
+`getRelationOrDefault('ApprovalQueue', false)` in `_postSave()`), and delete it when
+the item leaves the moderated state.
 
 ---
 
@@ -345,182 +409,196 @@ class ItemHandler extends \XF\ApprovalQueue\AbstractHandler
 
 namespace Demo\Addon\NewsFeed;
 
-class ItemHandler extends \XF\NewsFeed\AbstractHandler
+use XF\Mvc\Entity\Entity;
+use XF\NewsFeed\AbstractHandler;
+
+class ItemHandler extends AbstractHandler
 {
-    // Return the content entity for a given ID
-    public function getContent(int $contentId): mixed
+    public function getEntityWith()
     {
-        return \XF::em()->find('Demo\Addon:Item', $contentId);
+        return ['Category', 'User'];
     }
 
-    // Can the current user view this content in the news feed?
-    public function canViewContent($content, &$error = null): bool
+    public function canViewContent(Entity $entity, &$error = null)
     {
-        return $content && $content->canView($error);
-    }
-
-    // Return news feed template name
-    public function getTemplateName(string $action): string
-    {
-        return 'demo_addon_news_feed_item_' . $action;
+        /** @var \Demo\Addon\Entity\Item $entity */
+        return $entity->canView($error);
     }
 }
 ```
 
-Publishing to news feed:
+The entry is rendered by the public template `news_feed_item_{content_type}_{action}`.
+Publish when content is created:
 
 ```php
-/** @var \XF\Repository\NewsFeed $newsFeedRepo */
+/** @var \XF\Repository\NewsFeedRepository $newsFeedRepo */
 $newsFeedRepo = \XF::repository('XF:NewsFeed');
 
 $newsFeedRepo->publish(
-    'demo_item',    // content type
-    $item->item_id, // content ID
-    'insert',       // action (insert, edit, etc.)
-    $item->user_id, // user ID
-    []              // extra data
+    'demo_item',      // content type
+    $item->item_id,   // content ID
+    'insert',         // action
+    $item->user_id,   // user ID
+    $item->username   // username
 );
+
+// and remove the entries when the item is deleted:
+$newsFeedRepo->unpublish('demo_item', $item->item_id);
 ```
 
 ---
 
 ## Writing a Search Handler
 
+Search handlers are not `AbstractHandler` subclasses: they extend
+`XF\Search\Data\AbstractData` and are registered with the content type field
+`search_handler_class`.
+
 ```php
 <?php
 
 namespace Demo\Addon\Search\Data;
 
+use XF\Mvc\Entity\Entity;
 use XF\Search\Data\AbstractData;
 use XF\Search\IndexRecord;
 use XF\Search\MetadataStructure;
-use XF\Search\Query\Query;
 
 class Item extends AbstractData
 {
-    // Return the entity for a content ID
-    public function getEntityWith(): array
+    public function getEntityWith($forView = false)
     {
-        return ['User'];
+        $with = ['Category'];
+        if ($forView)
+        {
+            $with[] = 'User';
+        }
+        return $with;
     }
 
-    // Build the search index record
-    public function getIndexData($entity): ?IndexRecord
+    public function getIndexData(Entity $entity)
     {
         /** @var \Demo\Addon\Entity\Item $entity */
-        if ($entity->item_state !== 'visible') {
-            return null;
+        $index = IndexRecord::create('demo_item', $entity->item_id, [
+            'title' => $entity->title_,
+            'message' => $entity->description_,
+            'date' => $entity->created_date,
+            'user_id' => $entity->user_id,
+            'discussion_id' => $entity->item_id,
+            'metadata' => ['category' => $entity->category_id],
+        ]);
+
+        // keep the record but hide it while the item isn't visible
+        if ($entity->item_state != 'visible')
+        {
+            $index->setHidden();
         }
 
-        return IndexRecord::create('demo_item', $entity->item_id, [
-            'title'        => $entity->title,
-            'message'      => $entity->description,
-            'date'         => $entity->created_date,
-            'user_id'      => $entity->user_id,
-            'discussion_id' => $entity->item_id,
-        ]);
+        return $index;
     }
 
-    // Define metadata structure for filtering
-    public function setupMetadataStructure(MetadataStructure $structure): void
+    public function setupMetadataStructure(MetadataStructure $structure)
     {
-        $structure->addField('item_category', MetadataStructure::INT);
+        $structure->addField('category', MetadataStructure::INT);
     }
 
-    // Can the current user view this content in results?
-    public function canViewContent($entity, &$error = null): bool
+    public function getResultDate(Entity $entity)
     {
-        return $entity->canView($error);
+        return $entity->created_date;
     }
 
-    // Return the template for search result display
-    public function getTemplateData($entity, array $options = []): array
+    public function getTemplateData(Entity $entity, array $options = [])
     {
         return [
             'item' => $entity,
+            'options' => $options,
         ];
     }
 }
 ```
 
+Results render with the public template `search_result_{content_type}`. Add the
+`Indexable` behavior (`'XF:Indexable' => ['checkForUpdates' => ['title', 'description', 'item_state']]`)
+to the entity so saves and deletes update the index.
+
 ---
 
 ## Writing a Sitemap Handler
+
+The builder calls `getRecords($start)` in batches; `getIds()` returns the next IDs
+after `$start`, and the builder keeps going until a batch comes back empty.
 
 ```php
 <?php
 
 namespace Demo\Addon\Sitemap;
 
-class Item extends \XF\Sitemap\AbstractHandler
+use XF\Sitemap\AbstractHandler;
+use XF\Sitemap\Entry;
+
+class ItemHandler extends AbstractHandler
 {
-    // Get entities to include in the sitemap (batch approach)
-    public function getRecords(int $start, int $limit): iterable
+    public function getRecords($start)
     {
+        $ids = $this->getIds('xf_demo_item', 'item_id', $start);
+
         return \XF::finder('Demo\Addon:Item')
-            ->where('item_id', '>', $start)
-            ->where('item_state', 'visible')
+            ->where('item_id', $ids)
+            ->with('Category')
             ->order('item_id')
-            ->limit($limit)
             ->fetch();
     }
 
-    // Build a sitemap entry for a single entity
-    public function getEntryFromRecord($record): ?array
+    public function getEntry($record)
     {
         /** @var \Demo\Addon\Entity\Item $record */
-        $router = \XF::app()->router('public');
-
-        return [
-            'url'      => $router->buildLink('canonical:demo-items', $record),
-            'lastmod'  => $record->created_date,
-            'priority' => 0.5,
-        ];
+        return Entry::create(
+            \XF::app()->router('public')->buildLink('canonical:demo-items', $record),
+            ['lastmod' => $record->last_edit_date ?: $record->created_date]
+        );
     }
 
-    // How many records to process per batch
-    public function getRecordBatchSize(): int
+    // Runs as a guest: only include what a guest may see
+    public function isIncluded($record)
     {
-        return 500;
+        return $record->item_state == 'visible' && $record->canView();
     }
 }
 ```
 
+The sitemap is built as a guest, so `canView()` here answers "can a guest see it".
+
 ---
 
 ## Writing a Reaction Handler
+
+The base class does the work (counts, caches, alerts, news feed). You say when
+reactions count towards the author's reaction score:
 
 ```php
 <?php
 
 namespace Demo\Addon\Reaction;
 
-class ItemHandler extends \XF\Reaction\AbstractHandler
+use XF\Mvc\Entity\Entity;
+use XF\Reaction\AbstractHandler;
+
+class ItemHandler extends AbstractHandler
 {
-    // Return the content entity
-    public function getContent(int $contentId): mixed
+    public function reactionsCounted(Entity $entity)
     {
-        return \XF::em()->find('Demo\Addon:Item', $contentId);
+        /** @var \Demo\Addon\Entity\Item $entity */
+        return $entity->item_state == 'visible';
     }
 
-    // Can the current user react to this content?
-    public function canReact($content, &$error = null): bool
+    public function getEntityWith()
     {
-        /** @var \Demo\Addon\Entity\Item $content */
-        return \XF::visitor()->user_id && $content->canView();
-    }
-
-    // Called when reaction count changes — update cached value
-    public function onReactionCountChange($content, int $change): void
-    {
-        /** @var \Demo\Addon\Entity\Item $content */
-        $content->fastUpdate('reaction_score', $content->reaction_score + $change);
-    }
-
-    // Return the reaction template name
-    public function getTemplateName(): string
-    {
-        return 'demo_addon_reaction_item';
+        return ['Category'];
     }
 }
 ```
+
+The entity needs the `XF:Reactable` behavior (`'XF:Reactable' => ['stateField' => 'item_state']`),
+the columns `reaction_score`, `reactions` and `reaction_users`, and a `canReact()`
+method. In your controller, `$this->plugin('XF:Reaction')->actionReactSimple($item, 'demo-items')`
+handles the react action; templates show the summary with `reactions($item, 'demo-items/reactions')` (the link is the "who reacted" list).

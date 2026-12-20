@@ -43,8 +43,10 @@ directory that contains `xenforo.md` (when installed as a plugin it is
 5. For anything not covered in `docs/`, fall back to `xenforo.md` (the 4,000-line
    single-file mega-reference) and search it.
 6. Never hand-write `_data/*.xml`. Create routes, options, permissions, phrases,
-   templates and navigation in the Admin CP with development mode on, then run
-   `xf-dev:export`. XML samples in the docs show the shape only.
+   templates and navigation in the Admin CP with development mode on (each change
+   is written to `_output/` automatically), then run `xf-addon:export` to write
+   `_data/*.xml`; `xf-addon:build-release` does this too. `xf-dev:export` only
+   refreshes `_output/`. XML samples in the docs show the shape only.
 
 Sibling skills in this pack: **`xenforo-debug`** (diagnose a broken add-on or
 forum) and **`xenforo-release-check`** (the gate before any zip ships).

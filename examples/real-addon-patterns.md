@@ -884,7 +884,7 @@ class FeaturedThread extends \XF\Mvc\Entity\Finder
 // XF2: just extend the class and use XFCP_ pseudo-parent
 namespace Demo\Portal\XF\Service\Thread;
 
-class Creator extends XFCP_Creator
+class CreatorService extends XFCP_CreatorService
 {
     protected function afterInsert(): void
     {

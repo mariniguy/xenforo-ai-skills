@@ -333,7 +333,7 @@ $app->templater()                     // \XF\Template\Templater
 $app->mailer()                        // \XF\Mail\Mailer
 $app->session()                       // \XF\Session\Session
 $app->permissions()                   // \XF\Permission\Builder
-$app->cache()                         // \XF\Cache\AbstractCache
+$app->cache()                         // Symfony cache adapter or Doctrine CacheProvider; null when no cache is set up
 $app->registry()                      // \XF\DataRegistry
 $app->jobManager()                    // \XF\Job\Manager
 
@@ -383,33 +383,33 @@ $jm->cancelJob($jobId)
 
 ```php
 // Attachments — batch-hydrate from single query
-/** @var \XF\Repository\Attachment $r */
+/** @var \XF\Repository\AttachmentRepository $r */
 $r = \XF::repository('XF:Attachment');
 $r->addAttachmentsToContent($posts, 'post');   // $posts = ArrayCollection keyed by post_id
 
 // Alerts — send an alert
-/** @var \XF\Repository\Alert $r */
+/** @var \XF\Repository\UserAlertRepository $r */
 $r = \XF::repository('XF:Alert');
 $r->alert($recipientUser, $senderUser, 'post', $postId, 'quote', []);
 $r->alert($recipientUser, null, 'demo_item', $itemId, 'created', []);
 
 // News feed — publish an entry
-/** @var \XF\Repository\NewsFeed $r */
+/** @var \XF\Repository\NewsFeedRepository $r */
 $r = \XF::repository('XF:NewsFeed');
 $r->publish('thread', $thread->thread_id, 'insert', $thread->user_id, []);
 
 // User group — rebuild permissions
-/** @var \XF\Repository\UserGroup $r */
+/** @var \XF\Repository\UserGroupRepository $r */
 $r = \XF::repository('XF:UserGroup');
 $r->rebuildUserGroupPermissions();
 
 // Node — get tree
-/** @var \XF\Repository\Node $r */
+/** @var \XF\Repository\NodeRepository $r */
 $r = \XF::repository('XF:Node');
 $nodeTree = $r->createNodeTree($r->getFullNodeList());
 
 // Trophy — award to user
-/** @var \XF\Repository\Trophy $r */
+/** @var \XF\Repository\TrophyRepository $r */
 $r = \XF::repository('XF:Trophy');
 $r->updateTrophiesForUser(\XF::visitor());
 ```

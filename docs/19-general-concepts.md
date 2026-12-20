@@ -188,20 +188,20 @@ After creating a `Demo` add-on (via `xf-addon:create`, see
 `docs/14-build-release-devtools.md`), place the extended class where it clearly
 identifies (a) the owning add-on, (b) the type of class being extended, and (c) the
 class name. For the public `Member` controller that path is
-`src/addons/Demo/XF/Pub/Controller/Member.php`:
+`src/addons/Demo/XF/Pub/Controller/MemberController.php`:
 
-```php title="src/addons/Demo/XF/Pub/Controller/Member.php"
+```php title="src/addons/Demo/XF/Pub/Controller/MemberController.php"
 <?php
 
 namespace Demo\XF\Pub\Controller;
 
-class Member extends XFCP_Member
+class MemberController extends XFCP_MemberController
 {
 
 }
 ```
 
-> **You extend `XFCP_Member`, not `XF\Pub\Controller\Member` directly.** This is the
+> **You extend `XFCP_MemberController`, not `XF\Pub\Controller\MemberController` directly.** This is the
 > **XenForo Class Proxy** system (XFCP). It builds an **inheritance chain** so a
 > single class can be extended by **multiple** add-ons at once without them
 > clobbering each other. The convention is always: reference a dummy class that is
@@ -212,19 +212,19 @@ extension**:
 
 | Field | Value |
 |---|---|
-| Base class name | `XF\Pub\Controller\Member` |
-| Extension class name | `Demo\XF\Pub\Controller\Member` |
+| Base class name | `XF\Pub\Controller\MemberController` |
+| Extension class name | `Demo\XF\Pub\Controller\MemberController` |
 
 The extension is now active but does nothing yet. To make it act, either **override**
 an existing method (declare a method with the same name) or **add a new** one. Adding
 a new action:
 
-```php title="src/addons/Demo/XF/Pub/Controller/Member.php"
+```php title="src/addons/Demo/XF/Pub/Controller/MemberController.php"
 <?php
 
 namespace Demo\XF\Pub\Controller;
 
-class Member extends XFCP_Member
+class MemberController extends XFCP_MemberController
 {
     public function actionHelloWorld()
     {
@@ -279,7 +279,7 @@ completion.
 
 Type hinting matters **especially** when extending classes. Your extended class does
 not really extend the original — it extends a proxy that **does not actually exist**
-as a concrete class (e.g. `XFCP_Member`). So your IDE has nothing to resolve `$this`
+as a concrete class (e.g. `XFCP_MemberController`). So your IDE has nothing to resolve `$this`
 against, and can't autocomplete methods inherited from the real `Member` controller
 or its parents.
 

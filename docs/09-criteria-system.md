@@ -16,8 +16,8 @@ Each criterion is a checkbox (optionally with inputs) stored as a **rule** + **d
 
 | Type | Class | Matches against |
 |------|-------|----------------|
-| User | `XF\Criteria\User` | User entity properties |
-| Page | `XF\Criteria\Page` | Current page/request context |
+| User | `XF\Criteria\UserCriteria` | User entity properties |
+| Page | `XF\Criteria\PageCriteria` | Current page/request context |
 | Custom | extends `AbstractCriteria` | Any add-on-defined entity |
 
 ---
@@ -41,7 +41,7 @@ rule: has_avatar   → method: _matchHasAvatar(array $data, User $user)
 
 ```php
 // 1. Create a criteria object from saved data
-/** @var \XF\Criteria\User $criteria */
+/** @var \XF\Criteria\UserCriteria $criteria */
 $criteria = \XF::app()->criteria('XF:User', $entity->user_criteria);
 
 // 2. Match a user
@@ -71,7 +71,7 @@ $criteria->isMatched($user); // false if nothing selected
 
 ## Built-in User Criteria Examples
 
-From `XF\Criteria\User`:
+From `XF\Criteria\UserCriteria`:
 
 ```php
 protected function _matchLikeCount(array $data, \XF\Entity\User $user): bool

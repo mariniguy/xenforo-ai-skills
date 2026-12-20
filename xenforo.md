@@ -414,7 +414,7 @@ XF resolves `Prefix:Suffix` short names to full class names, inserting a context
 **infix**:
 
 - `XF:User` as an **entity** → `XF\Entity\User`
-- `XF:User` as a **repository** → `XF\Repository\User`
+- `XF:User` as a **repository** → `XF\Repository\UserRepository`
 - `Demo:Thing` entity → `Demo\Entity\Thing`; repository → `Demo\Repository\Thing`
 
 ```php
@@ -474,14 +474,14 @@ multiple add-ons stack extensions of the same class via the "XenForo Class Proxy
    your extension class name).
 
 **Convention for file placement** — mirror the target's path under a directory named after
-the target add-on's ID. Extending `XF\Pub\Controller\Member` from add-on `Demo`:
+the target add-on's ID. Extending `XF\Pub\Controller\MemberController` from add-on `Demo`:
 
-```php title="src/addons/Demo/XF/Pub/Controller/Member.php"
+```php title="src/addons/Demo/XF/Pub/Controller/MemberController.php"
 <?php
 
 namespace Demo\XF\Pub\Controller;
 
-class Member extends XFCP_Member
+class MemberController extends XFCP_MemberController
 {
     // Add a brand-new action:
     public function actionHelloWorld()
@@ -491,8 +491,8 @@ class Member extends XFCP_Member
 }
 ```
 
-Register the extension with base `XF\Pub\Controller\Member` and extension
-`Demo\XF\Pub\Controller\Member`. Visit `index.php?members/hello-world` to see it.
+Register the extension with base `XF\Pub\Controller\MemberController` and extension
+`Demo\XF\Pub\Controller\MemberController`. Visit `index.php?members/hello-world` to see it.
 
 **Overriding an existing method** — always call `parent::` and respect the original return
 type. For controller actions, modify the returned reply rather than replacing the action:
@@ -620,20 +620,20 @@ public static function threadEntityPostDelete(\XF\Mvc\Entity\Entity $entity)
 | Event ID | Typical use (hint where applicable) |
 |----------|-------------------------------------|
 | `app_setup` | Run code early in app boot. |
+| `app_pub_start_end` / `app_admin_start_end` | A public / admin request has started. |
 | `app_pub_complete` / `app_admin_complete` | After a request completes. |
 | `entity_structure` | Add/alter columns, getters, relations, behaviors. Hint = entity class. |
 | `entity_pre_save` / `entity_post_save` | React to inserts/updates. |
 | `entity_pre_delete` / `entity_post_delete` | React to deletions. |
-| `repository_*` | Hook repository behaviour. |
 | `home_page_url` | Change the "Home" tab target (see below). |
 | `criteria_user` / `criteria_page` | Handle custom criteria rules (see §28). |
 | `criteria_template_data` | Add extra data to criteria templates. |
 | `templater_setup` / `templater_template_pre_render` / `templater_template_post_render` | Hook the templater (register template functions, post-process output). |
-| `template_macro_pre_render` / `template_macro_post_render` | Hook macro rendering. |
+| `templater_macro_pre_render` / `templater_macro_post_render` | Hook macro rendering. Hint = `type:template:macro`. |
+| `templater_global_data` | Add values every template can read (runs after the visitor's style is set). |
+| `navigation_setup` | Change the built public navigation (`$app, &$flat, &$tree`). |
 | `dispatcher_match` | Influence routing/dispatch. |
 | `visitor_setup` | Adjust the visitor / permissions context. |
-| `job_list` | Register recurring/internal jobs. |
-| `cron` | (Cron entries are usually defined as data, see §25.) |
 
 Example — repoint the Home tab to a custom route:
 
@@ -1292,7 +1292,7 @@ A route consists of:
   `members`, `portal`). First step in choosing a controller.
 - **Section context** — which nav item highlights for pages on this route. Public: the
   top-level nav ID; Admin: the most specific admin-nav ID.
-- **Controller** — short class name, e.g. `XF:Account` → `XF\Pub\Controller\Account` (infix
+- **Controller** — short class name, e.g. `XF:Account` → `XF\Pub\Controller\AccountController` (infix
   `Pub` inferred from the route type). For an add-on: `Demo\Portal:Portal` →
   `Demo\Portal\Pub\Controller\Portal`.
 
@@ -1377,7 +1377,7 @@ class Portal extends \XF\Pub\Controller\AbstractController
         // Batch-load attachments to avoid N+1 queries
         $threads = $featuredThreads->pluckNamed('Thread');
         $posts   = $threads->pluckNamed('FirstPost', 'first_post_id');
-        /** @var \XF\Repository\Attachment $attachRepo */
+        /** @var \XF\Repository\AttachmentRepository $attachRepo */
         $attachRepo = $this->repository('XF:Attachment');
         $attachRepo->addAttachmentsToContent($posts, 'post');
 
@@ -1496,14 +1496,14 @@ public function actionExample()
 Many admin "save" flows build a `\XF\Mvc\FormAction` with phases that run in order:
 `setup` → `validate` → `apply` → `complete`. Extend a save method and attach behavior:
 
-```php title="src/addons/Demo/Portal/XF/Admin/Controller/Forum.php"
+```php title="src/addons/Demo/Portal/XF/Admin/Controller/ForumController.php"
 <?php
 
 namespace Demo\Portal\XF\Admin\Controller;
 
 use XF\Mvc\FormAction;
 
-class Forum extends XFCP_Forum
+class ForumController extends XFCP_ForumController
 {
     protected function saveTypeData(FormAction $form, \XF\Entity\Node $node, \XF\Entity\AbstractNode $data)
     {
@@ -1728,8 +1728,8 @@ can't mutate state. Prefer passing data from the controller; use callbacks only 
 ### Common template functions / filters
 
 Functions: `phrase()`, `phrase_dynamic()`, `link()`, `date()`, `date_time()`, `time()`,
-`number()`, `bb_code()`, `bb_code_clean()`, `avatar()`, `username()`, `prop()` (style prop),
-`property()`, `unique_id()`, `entity()`. Filters: `|raw`, `|for_attr`, `|number`, `|number(2)`,
+`number()`, `bb_code()`, `snippet()`, `avatar()`, `username_link()`, `property()` (style
+property), `unique_id()`, `in_array()`, `count()`, `page_nav()`. Filters: `|raw`, `|for_attr`, `|number`, `|number(2)`,
 `|date`, `|escape`, `|nl2br`, `|json`, `|first`, `|last`, `|count`, `|wrap`.
 
 ### Rendering BB code / posts (example from the portal macro)
@@ -1992,7 +1992,7 @@ Core examples: `XF:Thread\Creator`, `XF:Thread\Editor`, `XF:Thread\Replier`,
 `$this->service()` and pass dependencies.
 
 ```php
-/** @var \XF\Service\Thread\Creator $creator */
+/** @var \XF\Service\Thread\CreatorService $creator */
 $creator = $this->service('XF:Thread\Creator', $forum);
 $creator->setContent($title, $message);
 if (!$creator->validate($errors))
@@ -2004,12 +2004,12 @@ $thread = $creator->save();
 
 ### Extending a service to hook its save (from the tutorial)
 
-```php title="src/addons/Demo/Portal/XF/Service/Thread/Creator.php"
+```php title="src/addons/Demo/Portal/XF/Service/Thread/CreatorService.php"
 <?php
 
 namespace Demo\Portal\XF\Service\Thread;
 
-class Creator extends XFCP_Creator
+class CreatorService extends XFCP_CreatorService
 {
     protected $featureThread;
 
@@ -2037,10 +2037,10 @@ class Creator extends XFCP_Creator
 
 The controller that sets up the service opts in:
 
-```php title="src/addons/Demo/Portal/XF/Pub/Controller/Forum.php"
+```php title="src/addons/Demo/Portal/XF/Pub/Controller/ForumController.php"
 protected function setupThreadCreate(\XF\Entity\Forum $forum)
 {
-    /** @var \Demo\Portal\XF\Service\Thread\Creator $creator */
+    /** @var \Demo\Portal\XF\Service\Thread\CreatorService $creator */
     $creator = parent::setupThreadCreate($forum);
 
     if ($forum->demo_portal_auto_feature)
@@ -2294,7 +2294,7 @@ class Featured
 
 Then create a cron entry: callback class `Demo\Portal\Cron\Featured`, method `cleanUp`, and a
 schedule. XF runs due cron entries via simulated cron on traffic (or a real system cron hitting
-`cmd.php xf:cron`).
+`cmd.php xf:run-jobs`, because cron entries run as a job).
 
 ---
 
@@ -2439,11 +2439,11 @@ class Settings extends AbstractController
 ```html title="src/addons/Demo/Portal/_output/templates/admin/demo_portal_acp_index.html"
 <xf:title>{{ phrase('demo_portal_acp_title') }}</xf:title>
 
-<xf:actionbar>
+<xf:pageaction>
     <a href="{{ link('demo-portal/add') }}" class="button button--primary">
         {{ phrase('add_featured_thread') }}
     </a>
-</xf:actionbar>
+</xf:pageaction>
 
 <div class="block">
     <div class="block-container">
@@ -2676,7 +2676,7 @@ Reusable selection UI lives in the admin `helper_criteria` template (per-type `*
 ## 29. Styles, LESS & designer mode
 
 Your add-on ships CSS as LESS templates (CSS-type templates) and includes them with
-`<xf:css src="..." />`. Use **style properties** (`{{ property('...') }}` / `prop()`) for
+`<xf:css src="..." />`. Use **style properties** (`@xf-propertyName` in LESS, `{{ property('...') }}` in HTML) for
 theme-aware values. XF's framework classes (`block`, `block-container`, `message`,
 `contentRow`, `listInline`, `u-muted`, etc.) keep add-on UIs consistent.
 
@@ -2718,7 +2718,7 @@ Include it in your template:
 ### Style properties
 
 XF has ~150 built-in style properties. Reference them in LESS templates with
-`{{ property('propertyName') }}` or `prop('propertyName')`. Common ones:
+`@xf-propertyName` (or `{{ property('propertyName') }}`). Common ones:
 
 | Property | Purpose |
 |----------|---------|
@@ -2959,8 +2959,8 @@ src/addons/Demo/Portal/
 ├── Repository/FeaturedThread.php
 ├── Finder/FeaturedThread.php         # optional
 ├── Pub/Controller/Portal.php
-├── XF/Pub/Controller/Forum.php       # class extension
-├── XF/Service/Thread/Creator.php     # class extension
+├── XF/Pub/Controller/ForumController.php       # class extension
+├── XF/Service/Thread/CreatorService.php     # class extension
 ├── XF/Entity/Thread.php              # class extension
 └── _output/templates/public/demo_portal_view.html
 ```
@@ -3051,9 +3051,9 @@ public static function templaterSetup(\XF\Container $container, \XF\Template\Tem
     });
 
     // Register a custom filter: {$value|demo_truncate(100)}
-    $templater->addFilter('demo_truncate', function($value, array $args)
+    // Filters get ($templater, $value, &$escape, ...the filter's arguments)
+    $templater->addFilter('demo_truncate', function(\XF\Template\Templater $templater, $value, &$escape, $length = 100)
     {
-        $length = $args[0] ?? 100;
         return mb_strlen($value) > $length ? mb_substr($value, 0, $length) . '…' : $value;
     });
 }
@@ -3139,39 +3139,41 @@ Add alert support so your content type can send alerts to users.
 namespace Demo\Portal\Alert;
 
 use XF\Alert\AbstractHandler;
+use XF\Mvc\Entity\Entity;
 
 class ItemHandler extends AbstractHandler
 {
-    // Return the title of the content for alert display
-    public function getEntityWith(): array
+    // Relations to eager-load with the content when alerts are listed
+    public function getEntityWith()
     {
-        return ['Item'];
+        return ['User'];
     }
 
-    public function canViewContent(\XF\Entity\Alert $alert, &$error = null): bool
+    // Keep the core signature exactly: Entity, not your entity class.
+    // Narrowing the parameter type is a PHP fatal error.
+    public function canViewContent(Entity $entity, &$error = null)
     {
-        $item = $this->getContent($alert->content_id);
-        return $item && $item->canView($error);
+        /** @var \Demo\Portal\Entity\Item $entity */
+        return $entity->canView($error);
     }
 
-    public function getContentTitle(\XF\Entity\Alert $alert): string
+    // Actions members can switch off under Preferences → Alerts
+    public function getOptOutActions()
     {
-        $item = $this->getContent($alert->content_id);
-        return $item ? $item->title : '';
-    }
-
-    public function getContentUrl(\XF\Entity\Alert $alert, bool $withPush = false): string
-    {
-        $item = $this->getContent($alert->content_id);
-        return $item ? \XF::app()->router('public')->buildLink('demo-items', $item) : '';
+        return ['featured'];
     }
 }
 ```
 
+The alert text comes from a public template named `alert_{content_type}_{action}`
+(here `alert_demo_item_featured`), which receives `$alert`, `$user` and `$content`.
+A push notification uses `push_{content_type}_{action}`. There is no
+`getContentTitle()` or `getContentUrl()` to override: put the link in the template.
+
 **Sending an alert from code:**
 
 ```php
-/** @var \XF\Repository\UserAlert $alertRepo */
+/** @var \XF\Repository\UserAlertRepository $alertRepo */
 $alertRepo = \XF::repository('XF:UserAlert');
 $alertRepo->alert(
     $recipientUser,      // \XF\Entity\User to notify
@@ -3188,7 +3190,8 @@ Register in content type fields:
 - Field name: `alert_handler_class`
 - Field value: `Demo\Portal\Alert\ItemHandler`
 
-Alert phrase naming: `alerts.demo_item_featured` (pattern: `alerts.<content_type>_<action>`)
+If the action is listed in `getOptOutActions()`, its label on the alert preferences page is the
+phrase `alert_opt_out.demo_item_featured` (pattern: `alert_opt_out.<content_type>_<action>`).
 
 ---
 
@@ -3201,38 +3204,52 @@ Allow users to report your content type.
 
 namespace Demo\Portal\Report;
 
+use XF\Entity\Report;
+use XF\Mvc\Entity\Entity;
 use XF\Report\AbstractHandler;
 
 class ItemHandler extends AbstractHandler
 {
-    public function canReport(\XF\Mvc\Entity\Entity $content, \XF\Entity\User $reporter, &$error = null): bool
+    // Who may see these reports in the report centre
+    protected function canViewContent(Report $report)
+    {
+        return \XF::visitor()->hasPermission('demoPortal', 'viewReports');
+    }
+
+    // Who may act on the reported item (edit/delete it)
+    protected function canActionContent(Report $report)
+    {
+        return \XF::visitor()->hasPermission('demoPortal', 'manageAnyItem');
+    }
+
+    // Copy what the report centre needs. The item may be deleted later,
+    // so everything shown about it comes from content_info, not a live lookup.
+    public function setupReportEntityContent(Report $report, Entity $content)
     {
         /** @var \Demo\Portal\Entity\Item $content */
-        return $content->canView() && \XF::visitor()->user_id;
+        $report->content_user_id = $content->user_id;
+        $report->content_info = [
+            'item_id' => $content->item_id,
+            'title' => $content->title,
+            'message' => $content->description,
+            'user_id' => $content->user_id,
+            'username' => $content->username,
+        ];
     }
 
-    public function getContentTitle(\XF\Entity\Report $report): string
+    public function getContentTitle(Report $report)
     {
-        $item = $this->getContent($report->content_id);
-        return $item ? \XF::phrase('demo_portal_item') . ': ' . $item->title : '';
+        return \XF::phrase('demo_portal_item_x', ['title' => $report->content_info['title']]);
     }
 
-    public function getContentUrl(\XF\Entity\Report $report): string
+    public function getContentMessage(Report $report)
     {
-        $item = $this->getContent($report->content_id);
-        return $item ? \XF::app()->router('public')->buildLink('canonical:demo-items', $item) : '';
+        return $report->content_info['message'];
     }
 
-    public function getContentForReport(\XF\Mvc\Entity\Entity $content): string
+    public function getContentLink(Report $report)
     {
-        /** @var \Demo\Portal\Entity\Item $content */
-        return $content->description ?? '';
-    }
-
-    public function canView(\XF\Entity\Report $report, &$error = null): bool
-    {
-        $item = $this->getContent($report->content_id);
-        return (bool)$item;
+        return \XF::app()->router('public')->buildLink('canonical:demo-items', $report->content_info);
     }
 }
 ```
@@ -3240,6 +3257,10 @@ class ItemHandler extends AbstractHandler
 Register:
 - Field name: `report_handler_class`
 - Field value: `Demo\Portal\Report\ItemHandler`
+
+Whether a member *may* report an item is the entity's job: give it a `canReport(&$error = null)`
+method and check it in your controller before using the `XF:Report` controller plugin. The
+report centre renders the item with the public template `report_content_{content_type}`.
 
 ---
 
@@ -3292,7 +3313,7 @@ class ItemHandler extends AbstractHandler
 // In your entity's _postSave() or in a service's _save()
 if ($this->isInsert() && $this->item_state === 'moderated')
 {
-    /** @var \XF\Repository\ApprovalQueue $approvalRepo */
+    /** @var \XF\Repository\ApprovalQueueRepository $approvalRepo */
     $approvalRepo = $this->repository('XF:ApprovalQueue');
     $approvalRepo->insertIntoApprovalQueue('demo_item', $this->item_id);
 }
@@ -3424,7 +3445,7 @@ $app->simpleCache()->setValue('Demo\Portal', 'key', $value);
 $value = $app->simpleCache()->getValue('Demo\Portal', 'key');
 
 // Criteria
-/** @var \XF\Criteria\User $criteria */
+/** @var \XF\Criteria\UserCriteria $criteria */
 $criteria = $app->criteria('XF:User', $savedUserCriteria);
 if ($criteria->isMatched(\XF::visitor())) { /* ... */ }
 
@@ -3470,146 +3491,210 @@ $structure->behaviors = [
 
 ## 42. Data XML reference (_data files)
 
-When you create things in the ACP with dev mode on, they export as XML to `_data/`. Here's
-what each file looks like — useful for understanding the format when writing/checking manually.
+`php cmd.php xf-addon:export Demo/Portal` writes your add-on's data from the database
+to `_data/*.xml` (`xf-addon:build-release` runs it for you). With development mode on,
+ACP changes are also written to `_output/` as you make them; `xf-dev:export` refreshes
+`_output/`, not `_data/`. **Generate these files; never hand-write them.** An import silently skips attributes it doesn't know, so a
+hand-written file can install without errors and still be missing data. The samples
+below show the real export format (checked against XenForo 2.3) so you can read and
+review a file, not type one.
+
+Two rules catch most mistakes:
+
+- Every attribute is on the element; there are no `<title>` or `<description>`
+  child elements. Titles, descriptions and explanations are **phrases** in
+  `phrases.xml`, named after the item (see the table at the end).
+- Nothing records the add-on ID inside the file: the folder it sits in decides that.
 
 ### routes.xml
 
 ```xml title="src/addons/Demo/Portal/_data/routes.xml"
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <routes>
-    <route type="public" route_prefix="portal"
-        section_context="home"
-        controller="Demo\Portal:Portal"
-        format=""
-        build_link="data_only_slash"
-    />
+  <route route_type="public" route_prefix="portal" controller="Demo\Portal:Portal" context="demoPortal"/>
+  <route route_type="public" route_prefix="portal" sub_name="items" format=":int&lt;item_id,title&gt;/" controller="Demo\Portal:Item" context="demoPortal"/>
+  <route route_type="admin" route_prefix="demo-portal" controller="Demo\Portal:Settings"/>
 </routes>
 ```
+
+Attributes: `route_type`, `route_prefix`, `sub_name`, `format`, `build_class`,
+`build_method`, `controller`, `context` (the navigation tab to highlight) and
+`action_prefix`. Note `&lt;` / `&gt;` in `format`.
 
 ### code_event_listeners.xml
 
 ```xml title="src/addons/Demo/Portal/_data/code_event_listeners.xml"
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <code_event_listeners>
-    <listener event_id="entity_structure"
-        execute_order="10"
-        callback_class="Demo\Portal\Listener"
-        callback_method="forumEntityStructure"
-        active="1"
-        hint="XF\Entity\Forum"
-        description="Extends the XF\Entity\Forum structure"
-    />
-    <listener event_id="entity_post_save"
-        execute_order="10"
-        callback_class="Demo\Portal\Listener"
-        callback_method="threadEntityPostSave"
-        active="1"
-        hint="XF\Entity\Thread"
-        description=""
-    />
+  <listener event_id="entity_structure" execute_order="10" callback_class="Demo\Portal\Listener" callback_method="forumEntityStructure" active="1" hint="XF\Entity\Forum" description="Add the auto-feature column to forums"/>
+  <listener event_id="entity_post_save" execute_order="10" callback_class="Demo\Portal\Listener" callback_method="threadEntityPostSave" active="1" hint="XF\Entity\Thread" description=""/>
 </code_event_listeners>
 ```
 
 ### class_extensions.xml
 
 ```xml title="src/addons/Demo/Portal/_data/class_extensions.xml"
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <class_extensions>
-    <extension base_class_name="XF\Pub\Controller\Forum"
-        extension_class_name="Demo\Portal\XF\Pub\Controller\Forum"
-        active="1"
-    />
-    <extension base_class_name="XF\Service\Thread\Creator"
-        extension_class_name="Demo\Portal\XF\Service\Thread\Creator"
-        active="1"
-    />
+  <extension from_class="XF\Pub\Controller\ForumController" to_class="Demo\Portal\XF\Pub\Controller\ForumController" execute_order="10" active="1"/>
+  <extension from_class="XF\Service\Thread\CreatorService" to_class="Demo\Portal\XF\Service\Thread\CreatorService" execute_order="10" active="1"/>
 </class_extensions>
 ```
+
+`from_class` is the class you extend and `to_class` is yours. A pre-2.3 name in
+`from_class` (`XF\Pub\Controller\Forum`) still resolves through XenForo's class
+aliases, but new code should use the 2.3 names.
 
 ### option_groups.xml + options.xml
 
 ```xml title="src/addons/Demo/Portal/_data/option_groups.xml"
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <option_groups>
-    <group group_id="demoPortal" display_order="1000" debug_only="0" advanced="0">
-        <title>Demo - Portal options</title>
-        <description>Options for the Demo Portal add-on.</description>
-    </group>
+  <group group_id="demoPortal" icon="fa-newspaper" display_order="1000" debug_only="0"/>
 </option_groups>
 ```
 
 ```xml title="src/addons/Demo/Portal/_data/options.xml"
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <options>
-    <option option_id="demoPortalFeaturedPerPage" group_id="demoPortal"
-        display_order="10" edit_format="spinbox" data_type="posint"
-        sub_options="" advanced="0">
-        <default_value>10</default_value>
-        <format_params></format_params>
-        <title>Featured threads per page</title>
-        <explain></explain>
-    </option>
-    <option option_id="demoPortalDefaultSort" group_id="demoPortal"
-        display_order="20" edit_format="radio" data_type="string"
-        sub_options="" advanced="0">
-        <default_value>featured_date</default_value>
-        <format_params>featured_date={{ phrase('demo_portal_featured_date') }}
-post_date={{ phrase('demo_portal_post_date') }}</format_params>
-        <title>Default sort order</title>
-        <explain></explain>
-    </option>
+  <option option_id="demoPortalFeaturedPerPage" edit_format="spinbox" data_type="positive_integer" advanced="0">
+    <default_value>10</default_value>
+    <edit_format_params>min=1
+max=100</edit_format_params>
+    <relation group_id="demoPortal" display_order="10"/>
+  </option>
+  <option option_id="demoPortalDefaultSort" edit_format="radio" data_type="string" advanced="0">
+    <default_value>featured_date</default_value>
+    <edit_format_params>featured_date={{ phrase('demo_portal_featured_date') }}
+post_date={{ phrase('demo_portal_post_date') }}</edit_format_params>
+    <relation group_id="demoPortal" display_order="20"/>
+  </option>
+  <option option_id="demoPortalForums" edit_format="callback" data_type="array" advanced="0">
+    <default_value>[]</default_value>
+    <edit_format_params>Demo\Portal\Option\ForumList::renderSelectMultiple</edit_format_params>
+    <sub_options>*</sub_options>
+    <relation group_id="demoPortal" display_order="30"/>
+  </option>
 </options>
 ```
 
-### permission_groups.xml + permissions.xml
+An option belongs to its group(s) through `<relation>`, not a `group_id` attribute,
+and can appear in several groups. `edit_format_params` (not `format_params`) holds
+the choices or the callback. An `array` option needs `<sub_options>`: `*` allows any
+key, or list the keys one per line; without it, saving the option fails. Valid
+`data_type` values: `string`, `integer`, `numeric`, `array`, `boolean`,
+`positive_integer`, `unsigned_integer`, `unsigned_numeric`.
 
-```xml title="src/addons/Demo/Portal/_data/permission_groups.xml"
-<?xml version="1.0" encoding="UTF-8"?>
-<permission_groups>
-    <!-- Usually you add to an existing group (e.g. 'forum') rather than creating a new one -->
-</permission_groups>
-```
+### permission_interface_groups.xml + permissions.xml
 
 ```xml title="src/addons/Demo/Portal/_data/permissions.xml"
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <permissions>
-    <permission permission_id="demoPortalFeature" permission_group_id="forum"
-        permission_type="flag" interface_group_id="forumModerator"
-        display_order="1000">
-        <title>Can feature / unfeature threads</title>
-    </permission>
+  <permission permission_group_id="forum" permission_id="demoPortalFeature" permission_type="flag" interface_group_id="forumModeratorPermissions" display_order="1000"/>
+  <permission permission_group_id="demoPortal" permission_id="view" permission_type="flag" interface_group_id="demoPortalPermissions" display_order="10"/>
+  <permission permission_group_id="demoPortal" permission_id="maxItems" permission_type="integer" interface_group_id="demoPortalPermissions" display_order="20"/>
 </permissions>
 ```
 
-### widget_positions.xml
+```xml title="src/addons/Demo/Portal/_data/permission_interface_groups.xml"
+<?xml version="1.0" encoding="utf-8"?>
+<permission_interface_groups>
+  <interface_group interface_group_id="demoPortalPermissions" display_order="1000" is_moderator="0"/>
+</permission_interface_groups>
+```
+
+`permission_group_id` is the group code checks use (`hasPermission('demoPortal', 'view')`);
+`interface_group_id` is only where the setting appears in the ACP. Permission groups
+themselves are not an export file: a new `permission_group_id` exists as soon as a
+permission uses it. Optional: `depend_permission_id`.
+
+### widget_positions.xml + widget_definitions.xml
 
 ```xml title="src/addons/Demo/Portal/_data/widget_positions.xml"
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <widget_positions>
-    <position position_id="demo_portal_view_sidebar" active="1">
-        <title>Demo portal view: Sidebar</title>
-        <description>Sidebar on the portal view page.</description>
-    </position>
+  <widget_position position_id="demo_portal_sidebar" active="1"/>
 </widget_positions>
 ```
 
-### phrases.xml
+```xml title="src/addons/Demo/Portal/_data/widget_definitions.xml"
+<?xml version="1.0" encoding="utf-8"?>
+<widget_definitions>
+  <widget_definition definition_id="demo_portal_featured" definition_class="Demo\Portal\Widget\Featured"/>
+</widget_definitions>
+```
+
+### cron.xml
+
+```xml title="src/addons/Demo/Portal/_data/cron.xml"
+<?xml version="1.0" encoding="utf-8"?>
+<cron>
+  <entry entry_id="demoPortalCleanup" cron_class="Demo\Portal\Cron\Cleanup" cron_method="run" active="1"><![CDATA[{"day_type":"dom","dom":[-1],"hours":[3],"minutes":[15]}]]></entry>
+</cron>
+```
+
+The CDATA is the run rules as JSON.
+
+### navigation.xml
+
+```xml title="src/addons/Demo/Portal/_data/navigation.xml"
+<?xml version="1.0" encoding="utf-8"?>
+<navigation>
+  <navigation_entry navigation_id="demoPortal" display_order="15" navigation_type_id="basic" enabled="1"><![CDATA[{"link":"{{ link('portal') }}","display_condition":"$xf.visitor.hasPermission('demoPortal', 'view')","extra_attributes":[]}]]></navigation_entry>
+</navigation>
+```
+
+### template_modifications.xml
+
+```xml title="src/addons/Demo/Portal/_data/template_modifications.xml"
+<?xml version="1.0" encoding="utf-8"?>
+<template_modifications>
+  <modification type="public" template="thread_view" modification_key="demo_portal_thread_view_badge" description="Featured badge above the first post" execution_order="10" enabled="1" action="str_replace">
+    <find><![CDATA[<xf:macro id="thread_view_macros::thread_actions"]]></find>
+    <replace><![CDATA[<xf:include template="demo_portal_featured_badge" />
+$0]]></replace>
+  </modification>
+</template_modifications>
+```
+
+`action` is `str_replace`, `preg_replace` or `callback`. `$0` puts the matched text
+back.
+
+### phrases.xml and templates.xml
 
 ```xml title="src/addons/Demo/Portal/_data/phrases.xml"
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <phrases>
-    <phrase title="demo_portal_featured" global_cache="0" version_id="0" version_string="">
-        <![CDATA[Featured]]>
-    </phrase>
-    <phrase title="demo_portal_featured_hint" global_cache="0" version_id="0" version_string="">
-        <![CDATA[Featured threads will appear on the Portal page.]]>
-    </phrase>
-    <phrase title="demo_portal_acp_title" global_cache="0" version_id="0" version_string="">
-        <![CDATA[Demo Portal]]>
-    </phrase>
+  <phrase title="demo_portal_featured" version_id="1000070" version_string="1.0.0"><![CDATA[Featured]]></phrase>
+  <phrase title="demo_portal_title" version_id="1000070" version_string="1.0.0" global_cache="1"><![CDATA[Portal]]></phrase>
+  <phrase title="option.demoPortalFeaturedPerPage" version_id="1000070" version_string="1.0.0"><![CDATA[Featured threads per page]]></phrase>
 </phrases>
 ```
+
+```xml title="src/addons/Demo/Portal/_data/templates.xml"
+<?xml version="1.0" encoding="utf-8"?>
+<templates>
+  <template type="public" title="demo_portal_view" version_id="1000070" version_string="1.0.0"><![CDATA[<xf:title>{{ phrase('demo_portal_title') }}</xf:title>
+...]]></template>
+</templates>
+```
+
+`global_cache="1"` appears only on phrases marked "cache globally". Templates also
+live in `_data/templates.xml`: a `templates/` folder in the add-on is not imported.
+
+### Where titles and descriptions live
+
+| Item | Phrase names |
+|---|---|
+| Option | `option.{optionId}`, `option_explain.{optionId}` |
+| Option group | `option_group.{groupId}`, `option_group_description.{groupId}` |
+| Permission | `permission.{permissionGroupId}_{permissionId}` |
+| Permission interface group | `permission_interface.{interfaceGroupId}` |
+| Widget position | `widget_pos.{positionId}`, `widget_pos_desc.{positionId}` |
+| Widget definition | `widget_def.{definitionId}`, `widget_def_desc.{definitionId}` |
+| Cron entry | `cron_entry.{entryId}` |
+| Navigation entry | `nav.{navigationId}` |
+| Admin navigation entry | `admin_navigation.{navigationId}` |
 
 ---
 
@@ -3664,7 +3749,8 @@ public static function templaterTemplatePreRender(
 ```
 
 Register: event `templater_template_pre_render`, no hint (fires for all templates) or
-add a hint of `thread_view` to limit it.
+add the hint `public:thread_view` to limit it. The hint is `type:template`; a bare
+`thread_view` never matches.
 
 ---
 
@@ -3790,17 +3876,17 @@ should not have `?page=1` in the URL).
         <xf:option name="is_featured" value="1" selected="{$isFeatured}">Featured</xf:option>
     </xf:checkboxrow>
 
-    <xf:radiorrow name="sort" value="{$sort}" label="Sort by">
+    <xf:radiorow name="sort" value="{$sort}" label="Sort by">
         <xf:option value="date">Date</xf:option>
         <xf:option value="title">Title</xf:option>
-    </xf:radiorrow>
+    </xf:radiorow>
 
     <!-- Token: user autocomplete input -->
     <xf:tokeninputrow name="user_id" label="User"
         value="{$userId}" ac="username" />
 
     <!-- Date picker -->
-    <xf:datetimerow name="event_date" value="{$eventDate}" label="Date" />
+    <xf:dateinputrow name="event_date" value="{$eventDate}" label="Date" />
 
     <!-- Hidden field -->
     <xf:hiddenval name="addon_id" value="Demo/Portal" />
@@ -3825,7 +3911,7 @@ should not have `?page=1` in the URL).
 
 <!-- Date display -->
 <xf:date time="{$timestamp}" />               <!-- relative ("3 hours ago") -->
-<xf:datetime time="{$timestamp}" />           <!-- absolute + relative tooltip -->
+<xf:date time="{$timestamp}" data-full-date="true" />   <!-- full date and time -->
 
 <!-- Page navigation -->
 <xf:pagenav page="{$page}" perpage="{$perPage}" total="{$total}" link="portal" />
@@ -3838,41 +3924,42 @@ should not have `?page=1` in the URL).
 
 ## 46. `xf-make` scaffolding commands
 
-Generate boilerplate class files instantly. Consults `_stubs/` first.
+Generate boilerplate class files (XenForo 2.3+). Uses your add-on's `_stubs/` first, then the core stubs.
 
 ```sh
-# Entity
-php cmd.php xf-make:entity Demo/Portal Demo\Portal:Item xf_demo_portal_item
+# Names are "AddOnId:Name", or just "Name" with --addon. "/" separates namespaces.
 
-# Controller (public)
-php cmd.php xf-make:controller Demo/Portal Demo\Portal:Item public
+# Entity (plus its Finder and Repository with --all)
+php cmd.php xf-make:entity Demo/Portal:Item --table=xf_demo_portal_item --all
 
-# Controller (admin)
-php cmd.php xf-make:controller Demo/Portal Demo\Portal:Item admin
+# Controller: --type is pub (default), admin or api
+php cmd.php xf-make:controller Demo/Portal:Item --type=pub
+php cmd.php xf-make:controller Demo/Portal:Item --type=admin
 
-# Repository
-php cmd.php xf-make:repository Demo/Portal Demo\Portal:Item
+# Repository / Finder on their own
+php cmd.php xf-make:repository Demo/Portal:Item
+php cmd.php xf-make:finder Demo/Portal:Item
 
-# Finder
-php cmd.php xf-make:finder Demo/Portal Demo\Portal:Item
+# Service, job
+php cmd.php xf-make:service Demo/Portal:Item/Creator
+php cmd.php xf-make:job Demo/Portal:RebuildItems
 
-# Service
-php cmd.php xf-make:service Demo/Portal Demo\Portal:Item\Creator
+# Cron entry + class (the argument is the cron entry ID)
+php cmd.php xf-make:cron Demo/Portal:demoPortalCleanup --class="Demo\Portal\Cron\Cleanup" --method=run
 
-# Job
-php cmd.php xf-make:job Demo/Portal Demo\Portal:RebuildItems
+# Class extension: generates the extending class and registers it
+php cmd.php xf-make:extension Demo/Portal:XF/Entity/Thread
 
-# Cron
-php cmd.php xf-make:cron Demo/Portal Demo\Portal:Cleanup
+# Code event listener, route, phrase, template
+php cmd.php xf-make:listener Demo/Portal:entity_post_save --hint="XF\Entity\Thread"
+php cmd.php xf-make:route Demo/Portal:portal --controller="Demo\Portal:Portal"
 
-# Class extension (generates extended class + registers it)
-php cmd.php xf-make:class-extension Demo/Portal \
-    "XF\Entity\Thread" "Demo\Portal\XF\Entity\Thread"
-
-# Publish core stub for customization
+# Copy the core stubs into _stubs/ so the commands above use your versions
 php cmd.php xf-make:stub-publish entity --addon=Demo/Portal
-php cmd.php xf-make:stub-publish controller --addon=Demo/Portal
+php cmd.php xf-make:stub-publish --list
 ```
+
+Check `php cmd.php <command> --help` for the options of your XenForo version.
 
 ---
 

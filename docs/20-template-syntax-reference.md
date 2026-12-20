@@ -63,7 +63,7 @@ nested structures:
 The same dotted access works inside `{{ }}` expressions:
 
 ```html
-{{ array_first($items).title }}
+{{ ($items|first).title }}
 ```
 
 ### Method calls on objects
@@ -1238,13 +1238,13 @@ A standalone CAPTCHA challenge outside of a form row.
 - `force-visible` — If `true`, forces the CAPTCHA to be visible.
 - `context` — A context identifier for the CAPTCHA.
 
-### Redirect input — `<xf:redirectinput>`
+### Redirect input — `<xf:redirect>`
 
 A hidden input that tells XenForo where to redirect after form submission. Tag
 form of the `redirect_input()` function.
 
 ```html
-<xf:redirectinput url="{{ link('forums') }}" />
+<xf:redirect url="{{ link('forums') }}" />
 ```
 
 - `url` — Explicit redirect URL.
@@ -1460,15 +1460,15 @@ over 100 functions; the documented set follows, grouped by purpose.
 | `array_merge($array1, $array2, ...)` | Merges arrays together. |
 | `array_reverse($array)` | Reverses array element order. |
 | `array_diff($array1, $array2, ...)` | Returns values in the first array that are not in subsequent arrays. |
-| `array_first($array)` | Returns the first element of an array. |
-| `array_last($array)` | Returns the last element of an array. |
 | `array_sum($array)` | Returns the sum of array values. |
 
 ```html
 <xf:if is="{{ in_array($thread.discussion_type, ['question', 'poll']) }}">...</xf:if>
-{{ array_first($items).title }}
+{{ ($items|first).title }}
 {{ array_sum($scores) }}
 ```
+
+There is no `array_first()` or `array_last()`: use the `|first` and `|last` filters.
 
 ### Type checks
 

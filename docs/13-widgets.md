@@ -180,7 +180,7 @@ wrapper; keep the body focused on the rows.
 ```
 
 > Create the definition through the ACP rather than hand-writing this XML — the
-> ACP validates the class and exports the correct format on `xf-dev:export`.
+> ACP validates the class, and `xf-addon:export` writes the correct format.
 
 ---
 
@@ -230,8 +230,8 @@ public function render()
 # 2. ACP → Development → Widget positions → add your position(s).
 # 3. ACP → Development → Widget definitions → add your definition (points to the class).
 # 4. Add <xf:widgetpos id="..."/> to the template(s) where widgets should appear.
-# 5. Export so _data/ updates:
-php cmd.php xf-dev:export --addon Vendor/AddOn
+# 5. Export so _data/ updates (dev mode already wrote _output/):
+php cmd.php xf-addon:export Vendor/AddOn
 ```
 
 ---
