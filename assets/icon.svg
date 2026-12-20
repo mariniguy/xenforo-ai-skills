@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="XenForo Skills for AI">
+  <rect width="512" height="512" rx="112" fill="#185886"/>
+  <!-- forum post bubble -->
+  <path d="M132 104 H380 Q416 104 416 140 V312 Q416 348 380 348 H214 L150 404 V348 H132 Q96 348 96 312 V140 Q96 104 132 104 Z" fill="#ffffff"/>
+  <!-- a one-line diff: version bumped -->
+  <rect x="124" y="160" width="264" height="64" rx="10" fill="#fdecea"/>
+  <rect x="146" y="188" width="30" height="9" rx="2" fill="#a8322d"/>
+  <rect x="196" y="184" width="138" height="17" rx="8.5" fill="#e3a7a2"/>
+  <rect x="124" y="236" width="264" height="64" rx="10" fill="#e7f4e8"/>
+  <rect x="146" y="264" width="30" height="9" rx="2" fill="#2c7a35"/>
+  <rect x="156.5" y="253.5" width="9" height="30" rx="2" fill="#2c7a35"/>
+  <rect x="196" y="260" width="164" height="17" rx="8.5" fill="#8fcb97"/>
+</svg>

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="400" viewBox="0 0 1280 400" role="img" aria-labelledby="t d">
+  <title id="t">XenForo Skills for AI</title>
+  <desc id="d">A XenForo-style thread page titled XenForo Skills for AI, with a 2.3 thread prefix, the line "Build, debug and ship add-ons with Claude, using facts instead of guesses", an addon.json diff bumping version_id, and tags for the three skills.</desc>
+  <defs>
+    <clipPath id="card"><rect x="0" y="0" width="1280" height="400" rx="18"/></clipPath>
+    <style>
+      .ui   { font-family: "Segoe UI", "Helvetica Neue", Helvetica, Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", sans-serif; }
+      .mono { font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+    </style>
+  </defs>
+
+  <g clip-path="url(#card)">
+    <!-- page -->
+    <rect width="1280" height="400" fill="#141d26"/>
+
+    <!-- header with nav tabs -->
+    <rect width="1280" height="64" fill="#1b4a6e"/>
+    <g class="ui" font-size="17" fill="#ffffff" fill-opacity="0.82">
+      <text x="56" y="39">Forums</text>
+      <text x="146" y="39">What's new</text>
+      <text x="268" y="39">Members</text>
+    </g>
+    <path d="M372 64 V30 Q372 22 380 22 H476 Q484 22 484 30 V64 Z" fill="#141d26"/>
+    <text class="ui" x="428" y="49" font-size="17" font-weight="600" fill="#8cc4ec" text-anchor="middle">Add-ons</text>
+
+    <!-- breadcrumb -->
+    <text class="ui" x="56" y="116" font-size="17" fill="#7db8e3">Development<tspan fill="#4f6880" dx="10">›</tspan><tspan dx="10">Add-ons</tspan></text>
+
+    <!-- thread title with prefix -->
+    <rect x="56" y="146" width="62" height="40" rx="6" fill="#3f9b4a"/>
+    <text class="ui" x="87" y="174" font-size="22" font-weight="600" fill="#ffffff" text-anchor="middle">2.3</text>
+    <text class="ui" x="134" y="182" font-size="50" font-weight="600" fill="#e8f0f7" letter-spacing="-0.5">XenForo Skills for AI</text>
+
+    <!-- first post -->
+    <text class="ui" font-size="23" fill="#a9bccd">
+      <tspan x="56" y="238">Build, debug and ship add-ons with Claude,</tspan>
+      <tspan x="56" y="270">using facts instead of guesses.</tspan>
+    </text>
+
+    <!-- tags -->
+    <g class="ui" font-size="16" fill="#7db8e3">
+      <rect x="56" y="318" width="168" height="34" rx="17" fill="#1e3044"/>
+      <text x="140" y="340" text-anchor="middle">xenforo-addon-dev</text>
+      <rect x="236" y="318" width="132" height="34" rx="17" fill="#1e3044"/>
+      <text x="302" y="340" text-anchor="middle">xenforo-debug</text>
+      <rect x="380" y="318" width="194" height="34" rx="17" fill="#1e3044"/>
+      <text x="477" y="340" text-anchor="middle">xenforo-release-check</text>
+    </g>
+
+    <!-- addon.json diff -->
+    <g transform="translate(828 112)">
+      <rect width="396" height="196" rx="10" fill="#1a2633" stroke="#2b3b4c"/>
+      <text class="mono" x="20" y="31" font-size="15" fill="#7f97ad">addon.json</text>
+      <line x1="0" y1="46" x2="396" y2="46" stroke="#26364a"/>
+      <g class="mono" font-size="16" xml:space="preserve">
+        <text x="20" y="77" fill="#7f97ad">  "title": "My Add-on",</text>
+        <rect x="1" y="90" width="394" height="32" fill="#3a2226"/>
+        <text x="20" y="112" fill="#f08c84">- "version_id": 1020370,</text>
+        <rect x="1" y="124" width="394" height="32" fill="#1f3524"/>
+        <text x="20" y="146" fill="#7fd08a">+ "version_id": 1020470,</text>
+        <text x="20" y="181" fill="#7f97ad">  "version_string": "1.2.4"</text>
+      </g>
+    </g>
+  </g>
+
+  <rect x="0.5" y="0.5" width="1279" height="399" rx="17.5" fill="none" stroke="#2b3b4c"/>
+</svg>
