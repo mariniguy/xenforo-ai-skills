@@ -6,6 +6,11 @@
     <style>
       .ui   { font-family: "Segoe UI", "Helvetica Neue", Helvetica, Roboto, Oxygen, Ubuntu, Cantarell, "Fira Sans", "Droid Sans", sans-serif; }
       .mono { font-family: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+      .del { animation: del 9s ease-in-out infinite; }
+      .add { animation: add 9s cubic-bezier(.2,.7,.2,1) infinite; }
+      @keyframes del { 0%, 6% { opacity: 0; } 14%, 92% { opacity: 1; } 100% { opacity: 0; } }
+      @keyframes add { 0%, 20% { opacity: 0; transform: translateX(-14px); } 30%, 92% { opacity: 1; transform: translateX(0); } 100% { opacity: 0; transform: translateX(0); } }
+      @media (prefers-reduced-motion: reduce) { .del, .add { animation: none; } }
     </style>
   </defs>
 
@@ -54,10 +59,14 @@
       <line x1="0" y1="46" x2="396" y2="46" stroke="#26364a"/>
       <g class="mono" font-size="16" xml:space="preserve">
         <text x="20" y="77" fill="#7f97ad">  "title": "My Add-on",</text>
+        <g class="del">
         <rect x="1" y="90" width="394" height="32" fill="#3a2226"/>
         <text x="20" y="112" fill="#f08c84">- "version_id": 1020370,</text>
+        </g>
+        <g class="add">
         <rect x="1" y="124" width="394" height="32" fill="#1f3524"/>
         <text x="20" y="146" fill="#7fd08a">+ "version_id": 1020470,</text>
+        </g>
         <text x="20" y="181" fill="#7f97ad">  "version_string": "1.2.4"</text>
       </g>
     </g>

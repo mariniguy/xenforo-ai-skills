@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="532" viewBox="0 0 940 532" role="img" aria-labelledby="dt dd">
+  <title id="dt">Claude Code session using XenForo Skills for AI</title>
+  <desc id="dd">A user asks why a new table was never created after uploading an add-on zip with the same version number. Claude loads the xenforo-debug skill, reads two playbooks and the schema doc, and explains that XenForo only runs setup steps when version_id increases, then lists four steps to fix it.</desc>
+  <defs>
+    <clipPath id="win"><rect width="940" height="532" rx="12"/></clipPath>
+    <style>
+      .t { font-family: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace; font-size: 15px; }
+      .l, .c { animation-duration: 15.0s; animation-iteration-count: infinite; }
+      @keyframes k0 { 0%, 92.00% { opacity: 1; } 95.33%, 100% { opacity: 0; } }
+      .l0 { animation-name: k0; }
+      @keyframes v0 { 0%, 3.33% { transform: translateX(0); animation-timing-function: steps(78, end); } 9.83%, 100% { transform: translateX(714px); } }
+      .c0 { animation-name: v0; }
+      @keyframes k1 { 0%, 92.00% { opacity: 1; } 95.33%, 100% { opacity: 0; } }
+      .l1 { animation-name: k1; }
+      @keyframes v1 { 0%, 10.23% { transform: translateX(0); animation-timing-function: steps(69, end); } 15.98%, 100% { transform: translateX(632px); } }
+      .c1 { animation-name: v1; }
+      @keyframes k2 { 0%, 92.00% { opacity: 1; } 95.33%, 100% { opacity: 0; } }
+      .l2 { animation-name: k2; }
+      @keyframes v2 { 0%, 16.38% { transform: translateX(0); animation-timing-function: steps(76, end); } 22.72%, 100% { transform: translateX(696px); } }
+      .c2 { animation-name: v2; }
+      @keyframes k3 { 0%, 92.00% { opacity: 1; } 95.33%, 100% { opacity: 0; } }
+      .l3 { animation-name: k3; }
+      @keyframes v3 { 0%, 23.12% { transform: translateX(0); animation-timing-function: steps(37, end); } 26.20%, 100% { transform: translateX(341px); } }
+      .c3 { animation-name: v3; }
+      @keyframes k4 { 0%, 29.60% { opacity: 0; } 30.60%, 92.00% { opacity: 1; } 95.33%, 100% { opacity: 0; } }
+      .l4 { animation-name: k4; }
+      @keyframes k5 { 0%, 32.27% { opacity: 0; } 33.27%, 92.00% { opacity: 1; } 95.33%, 100% { opacity: 0; } }
+      .l5 { animation-name: k5; }
+      @keyframes k6 { 0%, 34.93% { opacity: 0; } 35.93%, 92.00% { opacity: 1; } 95.33%, 100% { opacity: 0; } }
+      .l6 { animation-name: k6; }
+      @keyframes k7 { 0%, 37.60% { opacity: 0; } 38.60%, 92.00% { opacity: 1; } 95.33%, 100% { opacity: 0; } }
+      .l7 { animation-name: k7; }
+      @keyframes k8 { 0%, 42.60% { opacity: 0; } 43.60%, 92.00% { opacity: 1; } 95.33%, 100% { opacity: 0; } }
+      .l8 { animation-name: k8; }
+      @keyframes k9 { 0%, 43.53% { opacity: 0; } 44.53%, 92.00% { opacity: 1; } 95.33%, 100% { opacity: 0; } }
+      .l9 { animation-name: k9; }
+      @keyframes k10 { 0%, 44.47% { opacity: 0; } 45.47%, 92.00% { opacity: 1; } 95.33%, 100% { opacity: 0; } }
+      .l10 { animation-name: k10; }
+      @keyframes k11 { 0%, 45.40% { opacity: 0; } 46.40%, 92.00% { opacity: 1; } 95.33%, 100% { opacity: 0; } }
+      .l11 { animation-name: k11; }
+      @keyframes k12 { 0%, 47.27% { opacity: 0; } 48.27%, 92.00% { opacity: 1; } 95.33%, 100% { opacity: 0; } }
+      .l12 { animation-name: k12; }
+      @keyframes k13 { 0%, 48.20% { opacity: 0; } 49.20%, 92.00% { opacity: 1; } 95.33%, 100% { opacity: 0; } }
+      .l13 { animation-name: k13; }
+      @keyframes k14 { 0%, 49.13% { opacity: 0; } 50.13%, 92.00% { opacity: 1; } 95.33%, 100% { opacity: 0; } }
+      .l14 { animation-name: k14; }
+      @keyframes k15 { 0%, 50.07% { opacity: 0; } 51.07%, 92.00% { opacity: 1; } 95.33%, 100% { opacity: 0; } }
+      .l15 { animation-name: k15; }
+      @keyframes k16 { 0%, 51.00% { opacity: 0; } 52.00%, 92.00% { opacity: 1; } 95.33%, 100% { opacity: 0; } }
+      .l16 { animation-name: k16; }
+      @media (prefers-reduced-motion: reduce) { .l { animation: none !important; } .c { display: none; } }
+    </style>
+  </defs>
+  <g clip-path="url(#win)">
+    <rect width="940" height="532" fill="#14202b"/>
+    <rect width="940" height="36" fill="#1b2a38"/>
+    <text class="t" x="28" y="23" font-size="13" fill="#8197ab">Claude Code in ~/my-addon</text>
+    <text class="t l l0" x="28" y="74" fill="#d5e1ec" xml:space="preserve"><tspan fill="#7db8e3">&gt;</tspan> I uploaded a new zip of my XenForo add-on and clicked Upgrade. The new table</text>
+    <rect class="c c0" x="26" y="57" width="714" height="23" fill="#14202b"/>
+    <text class="t l l1" x="28" y="97" fill="#d5e1ec" xml:space="preserve">  xf_vendor_log was never created, and now deleting a user fails with</text>
+    <rect class="c c1" x="26" y="80" width="632" height="23" fill="#14202b"/>
+    <text class="t l l2" x="28" y="120" fill="#d5e1ec" xml:space="preserve">  "Table 'xf_vendor_log' doesn't exist". I didn't change the version number.</text>
+    <rect class="c c2" x="26" y="103" width="696" height="23" fill="#14202b"/>
+    <text class="t l l3" x="28" y="143" fill="#d5e1ec" xml:space="preserve">  What happened, and how do I fix it?</text>
+    <rect class="c c3" x="26" y="126" width="341" height="23" fill="#14202b"/>
+    <text class="t l l4" x="28" y="177" fill="#7fd08a" xml:space="preserve">● Skill(xenforo-debug)</text>
+    <text class="t l l5" x="28" y="200" fill="#8197ab" xml:space="preserve">● Read(playbooks/03-debugging-symptoms.md)</text>
+    <text class="t l l6" x="28" y="223" fill="#8197ab" xml:space="preserve">● Read(playbooks/01-shipping-versions-upgrades.md)</text>
+    <text class="t l l7" x="28" y="246" fill="#8197ab" xml:space="preserve">● Read(docs/11-schema-migrations.md)</text>
+    <text class="t l l8" x="28" y="280" fill="#eef4f9" font-weight="700" xml:space="preserve">● What happened</text>
+    <text class="t l l9" x="28" y="303" fill="#d5e1ec" xml:space="preserve">  XenForo only runs an add-on's setup steps when the version_id in addon.json</text>
+    <text class="t l l10" x="28" y="326" fill="#d5e1ec" xml:space="preserve">  is higher than the version it has recorded as installed. Your new zip had</text>
+    <text class="t l l11" x="28" y="349" fill="#d5e1ec" xml:space="preserve">  the same version, so the step that creates xf_vendor_log never ran.</text>
+    <text class="t l l12" x="28" y="395" fill="#eef4f9" font-weight="700" xml:space="preserve">  How to fix it</text>
+    <text class="t l l13" x="28" y="418" fill="#d5e1ec" xml:space="preserve">  1. Raise the version: 1.0.0 (1000070) to 1.0.1 (1000170).</text>
+    <text class="t l l14" x="28" y="441" fill="#d5e1ec" xml:space="preserve">  2. Create the table in upgrade1000170Step1, skipping it if it exists.</text>
+    <text class="t l l15" x="28" y="464" fill="#d5e1ec" xml:space="preserve">  3. Catch errors in your user-delete cleanup so core can carry on.</text>
+    <text class="t l l16" x="28" y="487" fill="#d5e1ec" xml:space="preserve">  4. Rebuild, upload, click Upgrade. Don't uninstall: that deletes the data.</text>
+  </g>
+  <rect x="0.5" y="0.5" width="939" height="531" rx="11.5" fill="none" stroke="#2b3b4c"/>
+</svg>
