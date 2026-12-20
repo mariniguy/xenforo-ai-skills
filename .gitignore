@@ -1,17 +1,10 @@
-# XenForo source (local dev copy — not for distribution)
+# XenForo source (local dev copy - not for distribution)
 _docs_src/
 
-# Add-on ZIP downloads
-addons/*.zip
-
-# XF1 add-ons (not relevant to XF2 development)
-addons/extracted/8wr-*/
-addons/extracted/xfr-*/
-addons/extracted/tinhte-*/
-addons/extracted/xenapi-*/
-addons/extracted/smiley-manager/
-addons/extracted/faq-manager-by-iversia/
-addons/extracted/bd-api/
+# Third-party add-on downloads used for local study only.
+# Never commit them: they are other people's code, and saved pages can
+# contain session data.
+addons/
 
 # Build output
 _build/
