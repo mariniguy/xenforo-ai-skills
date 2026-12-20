@@ -10,10 +10,10 @@ description: >-
   Setup.php schema migrations, addon.json, the _data XML files,
   building/releasing an add-on, or the XenForo REST API. Activate on mentions of
   XenForo, XF2, XFCP, cmd.php, xf-addon, xf-dev, xf-designer, or files under
-  src/addons/.
+  src/addons/. Includes field playbooks from 36 production add-ons.
 license: MIT
 metadata:
-  version: 1.4.0
+  version: 2.0.0
   targets: XenForo 2.3.x
 ---
 
@@ -37,9 +37,15 @@ directory that contains `xenforo.md` (when installed as a plugin it is
 2. **Read the matching `docs/NN-*.md` file in full** before implementing — these
    contain working, fact-checked code you should adapt rather than invent.
 3. Keep the matching cheatsheet open for exact method/column names.
-4. For anything not covered in `docs/`, fall back to `xenforo.md` (the 4,000-line
+4. **Read the matching `playbooks/NN-*.md` file** (index below). The docs say
+   how XenForo works. The playbooks say what breaks on live forums and how to
+   avoid it.
+5. For anything not covered in `docs/`, fall back to `xenforo.md` (the 4,000-line
    single-file mega-reference) and search it.
-5. Mirror the structure of `examples/demo-portal/` for a complete, real add-on.
+6. Mirror the structure of `examples/demo-portal/` for a complete, real add-on.
+
+Sibling skills in this pack: **`xenforo-debug`** (diagnose a broken add-on or
+forum) and **`xenforo-release-check`** (the gate before any zip ships).
 
 ## Index — task → file to read
 
@@ -79,6 +85,24 @@ directory that contains `xenforo.md` (when installed as a plugin it is
 | Quick PHP API lookup (`\XF::`, finder/repo/service methods) | `cheatsheets/php-api.md` |
 | Quick template-tag lookup | `cheatsheets/template-tags.md` |
 | Entity column types and options | `cheatsheets/entity-column-types.md` |
+| One-page list of field gotchas | `cheatsheets/field-gotchas.md` |
+
+## Playbooks: field notes from production
+
+| If the task involves… | Read |
+|---|---|
+| Version bumps, Setup steps, zips, renaming/replacing an add-on | `playbooks/01-shipping-versions-upgrades.md` |
+| Deciding if work is done, test strategy, release validation | `playbooks/02-verification-testing.md` |
+| An error report, missing feature, wrong number on a live forum | `playbooks/03-debugging-symptoms.md` |
+| Extending core classes, hooking login/register/post/delete flows | `playbooks/04-class-extensions-hooks.md` |
+| Template modifications, nav tabs, widgets, popups, mobile, RTL, icons | `playbooks/05-templates-styles-ui.md` |
+| Staff tools, permission design, reports/approval queue, privacy | `playbooks/06-permissions-moderation-privacy.md` |
+| Mass alerts, jobs, cron, backfills, mentions | `playbooks/07-alerts-jobs-notifications.md` |
+| Spam scoring, abuse, duplicate accounts, bots, guest counts | `playbooks/08-anti-spam-abuse-bots.md` |
+| Payment providers, discounts, credits and wallets | `playbooks/09-payments-credits-commerce.md` |
+| Social login: Google, Discord, Microsoft, Apple | `playbooks/10-connected-accounts-social-login.md` |
+| Media embeds, BB code rendering, rich text, AI output in pages | `playbooks/11-embeds-bbcode-content.md` |
+| Working style, handover format, owner decisions | `playbooks/12-working-with-ai-agents.md` |
 
 ## Golden rules (apply even before reading)
 
@@ -98,6 +122,26 @@ directory that contains `xenforo.md` (when installed as a plugin it is
 - **Build before shipping:** `php cmd.php xf-addon:build-release Vendor/AddOn`.
 - Target **XF 2.3.x**, PHP 7.2+ (8.1+ recommended). If unsure of an exact method
   or column option, look it up in the file above instead of guessing.
+
+## Field rules (each one broke a live forum once)
+
+- **Bump `version_id` on every zip.** Upgrade steps only run when it increases.
+  Make install/upgrade steps idempotent, and never tell anyone to uninstall to
+  upgrade (that drops the data).
+- **Verify against the real 2.3 source** before calling a core method.
+  Compile every template and check that every template modification matches
+  exactly once.
+- **Prefix every method you add** to an extended class with your add-on name.
+  Two add-ons adding the same helper collide fatally or silently.
+- **Override `preDispatchController()`, not `preDispatch()`** (which is public).
+  Match parent signatures exactly.
+- **Never throw inside core flows** (login, registration, posting, user
+  deletion). Wrap it, `\XF::logException()`, continue.
+- **Live themes customise templates.** Inject must-load output from PHP, not
+  through template text matches.
+- **Store users as IDs,** keep secrets out of option defaults, and namespace
+  cache keys per add-on.
+- **Say what you didn't test.** Never claim "0 bugs".
 
 ## Minimal mental model
 
