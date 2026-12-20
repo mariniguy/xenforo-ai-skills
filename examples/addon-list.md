@@ -1,8 +1,13 @@
 # XenForo Free Addon Reference List
 
-All 10 addons below were downloaded from xenforo.com/community/resources/ using the `/download?version=latest` endpoint. All confirmed valid ZIP archives.
+These are the free add-ons studied for [`real-addon-patterns.md`](real-addon-patterns.md). Most are XenForo **1.x** add-ons: useful for seeing how features were structured, not for copying APIs. XF2 code is different (see the XF1 → XF2 map at the end of that file).
 
-| Addon | Author | What it does | URL | Key patterns | Downloaded |
+> The archives are **not** included in this repository. They're other
+> authors' work. Download them yourself from the links below if you want
+> to study them, and keep them out of version control (`addons/` is
+> git-ignored).
+
+| Addon | Author | What it does | URL | Key patterns | Studied |
 |-------|--------|--------------|-----|--------------|------------|
 | [Tinhte] XenTag | Tinhte | Hashtag/tag system for threads, resources, media | [xenforo.com/.../tinhte-xentag.770](https://xenforo.com/community/resources/tinhte-xentag.770/) | ContentWrapper abstraction, BbCode auto-formatter, Model extension (XF\Model\Tag), DataWriter\TagWatch, search integration | Yes |
 | [8WR] XenPorta (Portal) | 8wayRun.Com | Full portal/front-page system with block widget layout engine | [xenforo.com/.../8wr-xenporta-portal.90](https://xenforo.com/community/resources/8wr-xenporta-portal.90/) | Route\Interface implementation, versioned installCode/uninstallCode pattern, block plugin system, DataWriter with allowedValues enum, ControllerPublic extension | Yes |

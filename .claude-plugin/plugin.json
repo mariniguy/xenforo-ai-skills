@@ -1,13 +1,13 @@
 {
-  "name": "xenforo-addon-dev",
-  "version": "1.4.0",
-  "description": "Comprehensive XenForo 2.3+ add-on development reference for Claude. Loads accurate, idiomatic XenForo APIs (entities, finders, repositories, controllers, services, jobs, handlers, widgets, schema migrations, REST API) as on-demand context so Claude writes correct add-ons without hallucinating.",
+  "name": "xenforo-skills",
+  "version": "2.0.0",
+  "description": "XenForo Skills for AI. Version-correct XenForo 2.3+ add-on knowledge for Claude: a full reference (entities, finders, controllers, templates, services, jobs, handlers, permissions, widgets, Setup.php, REST API), field playbooks from 36 production add-ons, and skills for debugging and release checks.",
   "author": {
     "name": "mariniguy",
     "url": "https://github.com/mariniguy"
   },
-  "homepage": "https://github.com/mariniguy/xenforo-addon-ai-reference",
-  "repository": "https://github.com/mariniguy/xenforo-addon-ai-reference",
+  "homepage": "https://github.com/mariniguy/xenforo-ai-skills",
+  "repository": "https://github.com/mariniguy/xenforo-ai-skills",
   "license": "MIT",
   "keywords": [
     "xenforo",
@@ -15,7 +15,8 @@
     "php",
     "addon",
     "forum",
-    "reference",
+    "skills",
+    "claude-code",
     "context-pack"
   ]
 }
