@@ -1,0 +1,97 @@
+name: Checks
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repo:
+    name: Links and manifests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/check_repo.py
+
+  php:
+    name: PHP ${{ matrix.php }} lint
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["7.2", "8.3"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Lint every PHP file
+        run: |
+          status=0
+          while IFS= read -r file; do
+            php -l "$file" || status=1
+          done < <(git ls-files '*.php')
+          exit $status
+
+  install-bash:
+    name: install.sh (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install, update, uninstall
+        run: |
+          project="$RUNNER_TEMP/project"
+          skills="$project/.claude/skills"
+          mkdir -p "$project"
+          bash install.sh --project "$project"
+          bash install.sh --project "$project"
+          for f in xenforo-addon-dev/SKILL.md xenforo-addon-dev/xenforo.md \
+                   xenforo-addon-dev/scripts/validate_addon.php \
+                   xenforo-addon-dev/examples/demo-portal/addon.json \
+                   xenforo-debug/SKILL.md xenforo-release-check/SKILL.md; do
+            test -f "$skills/$f" || { echo "missing $f"; exit 1; }
+          done
+          bash install.sh --uninstall --project "$project"
+          test ! -e "$skills/xenforo-addon-dev"
+
+  install-powershell:
+    name: install.ps1 (${{ matrix.shell }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install, update, uninstall
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $project = Join-Path $env:RUNNER_TEMP 'project'
+          $skills = Join-Path $project '.claude\skills'
+          New-Item -ItemType Directory -Force -Path $project | Out-Null
+          .\install.ps1 -Scope Project -ProjectDir $project
+          .\install.ps1 -Scope Project -ProjectDir $project
+          $expected = 'xenforo-addon-dev\SKILL.md', 'xenforo-addon-dev\xenforo.md',
+            'xenforo-addon-dev\scripts\validate_addon.php',
+            'xenforo-addon-dev\examples\demo-portal\addon.json',
+            'xenforo-debug\SKILL.md', 'xenforo-release-check\SKILL.md'
+          foreach ($file in $expected) {
+            if (-not (Test-Path (Join-Path $skills $file))) { throw "missing $file" }
+          }
+          .\install.ps1 -Scope Project -ProjectDir $project -Uninstall
+          if (Test-Path (Join-Path $skills 'xenforo-addon-dev')) { throw 'uninstall left files behind' }
