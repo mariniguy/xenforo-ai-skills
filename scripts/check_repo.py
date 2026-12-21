@@ -30,8 +30,8 @@ def check_links():
             if re.match(r"(https?:|mailto:|#|\{\{)", url):
                 continue
             target = url.split("#")[0]
-            if not target:
-                continue
+            if not target or set(target) == {"."} and len(target) > 2:
+                continue  # "..." is a placeholder in samples (and "exists" on Windows)
             count += 1
             if not os.path.exists(os.path.normpath(path.parent / target)):
                 problems.append(f"broken link in {path.relative_to(ROOT)}: {url}")
